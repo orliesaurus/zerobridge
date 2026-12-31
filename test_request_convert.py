@@ -92,6 +92,51 @@ expected_tools = [
 ]
 assert translated["tools"] == expected_tools, translated
 
+mapping_tools = [
+    {"type": "function", "name": "exec_command", "parameters": {"type": "object"}},
+    {"type": "function", "name": "exec.command", "parameters": {"type": "object"}},
+    {"type": "function", "name": "zbn--x", "parameters": {"type": "object"}},
+    {"type": "namespace", "name": "a.b", "tools": [
+        {"type": "function", "name": "c-d", "parameters": {"type": "object"}},
+        {"type": "function", "name": "exec_command", "parameters": {"type": "object"}},
+    ]},
+]
+result = convert({"input": [message("user", "Use tools")], "tools": mapping_tools})
+assert result["exit"] == 0, result
+translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+assert [tool["function"]["name"] for tool in translated["tools"]] == [
+    "exec_command",
+    "zbf--exec-2ecommand",
+    "zbf--zbn-2d-2dx",
+    "zbn--a-2eb--c-2dd",
+    "zbn--a-2eb--exec_command",
+], translated
+
+long_safe = "a" * 64
+long_tools = [{"type": "function", "name": long_safe, "parameters": {"type": "object"}}]
+result = convert({"input": [message("user", "Use tools")], "tools": long_tools})
+assert result["exit"] == 0, result
+translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+assert translated["tools"][0]["function"]["name"] == long_safe, translated
+
+replay_history = [
+    message("user", "Use tools"),
+    {"type": "function_call", "call_id": "c1", "name": "exec.command", "arguments": "{}"},
+    {"type": "function_call", "call_id": "c2", "name": "c-d", "namespace": "a.b",
+     "arguments": "{}"},
+    {"type": "function_call_output", "call_id": "c2", "output": "done"},
+]
+result = convert({"input": replay_history})
+assert result["exit"] == 0, result
+translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+assert translated["messages"][1:] == [
+    {"role": "assistant", "content": None, "tool_calls": [{"id": "c1", "type": "function",
+      "function": {"name": "zbf--exec-2ecommand", "arguments": "{}"}}]},
+    {"role": "assistant", "content": None, "tool_calls": [{"id": "c2", "type": "function",
+      "function": {"name": "zbn--a-2eb--c-2dd", "arguments": "{}"}}]},
+    {"role": "tool", "tool_call_id": "c2", "content": "done"},
+], translated
+
 history = [message("user", "Use ping"),
            {"type": "function_call", "call_id": "call_123", "name": "ping", "arguments": '{"text":"hi"}'},
            {"type": "function_call_output", "call_id": "call_123", "output": 'pong "hi"'}]
@@ -113,7 +158,23 @@ for request in [{"not_input": []}, {"input": [{"type": "function_call", "name": 
                 {"input": [message("user", "ok")], "tools": [{"type": "namespace", "name": "n"}]},
                 {"input": [message("user", "ok")], "tools": [{
                     "type": "namespace", "name": "n", "tools": [
-                        {"type": "custom", "name": "x", "parameters": {}}]}]}]:
+                        {"type": "custom", "name": "x", "parameters": {}}]}]},
+                {"input": [message("user", "ok")], "tools": [{
+                    "type": "namespace", "name": "n", "tools": [
+                        {"type": "function", "name": "x"}]}]},
+                {"input": [message("user", "ok")], "tools": [{
+                    "type": "namespace", "name": "n", "tools": [
+                        {"type": "function", "parameters": {}}]}]},
+                {"input": [message("user", "ok")], "tools": [{
+                    "type": "namespace", "tools": [
+                        {"type": "function", "name": "x", "parameters": {}}]}]},
+                {"input": [message("user", "ok")], "tools": [{
+                    "type": "function", "name": "a" * 65, "parameters": {}}]},
+                {"input": [message("user", "ok")], "tools": [{
+                    "type": "namespace", "name": "a" * 28, "tools": [
+                        {"type": "function", "name": "b" * 30, "parameters": {}}]}]},
+                {"input": [{"type": "function_call", "call_id": "c1", "arguments": "{}"}]},
+                {"input": [{"type": "function_call", "call_id": "c1", "name": "ping"}]}]:
     result = convert(request)
     assert result["exit"] == 99, result
-print("Message, tool definition, namespace tool, and tool-history conversion: 7 positive and 8 rejection cases passed")
+print("Message, tool definition, namespace mapping, and tool-history conversion passed")

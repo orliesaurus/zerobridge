@@ -51,6 +51,18 @@ item = convert({'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'cal
                 'function': {'name': 'exec_command', 'arguments': '{"cmd":"printf hi"}'}}]})
 assert item['type'] == 'function_call' and item['call_id'] == 'call_123', item
 assert item['name'] == 'exec_command' and json.loads(item['arguments']) == {'cmd': 'printf hi'}, item
+item = convert({'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'call_1', 'type': 'function',
+                'function': {'name': 'zbf--exec-2ecommand', 'arguments': '{}'}}]})
+assert item['name'] == 'exec.command' and 'namespace' not in item, item
+item = convert({'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'call_1', 'type': 'function',
+                'function': {'name': 'zbn--message_user--request_user_input', 'arguments': '{}'}}]})
+assert item['name'] == 'request_user_input' and item['namespace'] == 'message_user', item
+item = convert({'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'call_1', 'type': 'function',
+                'function': {'name': 'zbn--a-2eb--c-2dd', 'arguments': '{}'}}]})
+assert item['name'] == 'c-d' and item['namespace'] == 'a.b', item
+for bad_name in ['zbn--bad', 'zbf--bad-zz', 'zbn----name']:
+    convert({'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'call_1', 'type': 'function',
+            'function': {'name': bad_name, 'arguments': '{}'}}]}, expected_exit=99)
 call = {'id': 'call_1', 'type': 'function', 'function': {'name': 'ping', 'arguments': '{}'}}
 convert({'role': 'assistant', 'content': None, 'tool_calls': [call, call]}, expected_exit=99)
-print('Chat response conversion: message, function call, and multiple-call rejection passed')
+print('Chat response conversion: message, mapped function call, malformed mapping, and multiple-call rejection passed')
