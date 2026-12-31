@@ -101,3 +101,26 @@ data: {"type":"response.output_item.done","output_index":0,"item":{"id":"msg_0",
 ,"annotations":[]}]}}
 
 
+event: response.output_item.added
+data: {"type":"response.output_item.added","output_index":
+,"item":{"id":"fc_
+","type":"function_call","status":"in_progress","call_id":
+,"arguments":""}
+
+
+event: response.function_call_arguments.delta
+data: {"type":"response.function_call_arguments.delta","item_id":"fc_
+","output_index":
+,"delta":
+event: response.function_call_arguments.done
+data: {"type":"response.function_call_arguments.done","item_id":"fc_
+","output_index":
+,"arguments":
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":
+,"item":{"id":"fc_
+","type":"function_call","status":"completed","call_id":
+,"arguments":
+}}
+
+
