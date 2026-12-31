@@ -7,7 +7,9 @@ by the packed ZeroLang programs. It buffers upstream output before responding.
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import http.client
+import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from urllib.parse import urlsplit
@@ -15,6 +17,65 @@ from urllib.parse import urlsplit
 HERE = Path(__file__).resolve().parent
 LIMIT = 16 * 1024 * 1024 - 1
 TIMEOUT = 180
+NAME_RE = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
+
+
+def decode_chunks(data):
+    output = bytearray()
+    while True:
+        head, sep, data = data.partition(b'\r\n')
+        if not sep:
+            raise ValueError('truncated chunk header')
+        size = int(head, 16)
+        if size == 0:
+            return bytes(output)
+        if len(data) < size + 2 or data[size:size + 2] != b'\r\n':
+            raise ValueError('truncated chunk body')
+        output.extend(data[:size])
+        data = data[size + 2:]
+
+
+def validate_mapping(payload):
+    if not isinstance(payload, dict):
+        raise ValueError('invalid converted request')
+    tools = payload.get('tools')
+    if tools is not None:
+        if not isinstance(tools, list):
+            raise ValueError('invalid tools')
+        seen = set()
+        for tool in tools:
+            if not isinstance(tool, dict) or tool.get('type') != 'function':
+                raise ValueError('invalid tool')
+            function = tool.get('function')
+            if not isinstance(function, dict):
+                raise ValueError('invalid function tool')
+            name = function.get('name')
+            if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+                raise ValueError('invalid mapped tool name')
+            if name in seen:
+                raise ValueError('duplicate mapped tool name')
+            seen.add(name)
+    messages = payload.get('messages')
+    if messages is not None:
+        if not isinstance(messages, list):
+            raise ValueError('invalid messages')
+        for message in messages:
+            if not isinstance(message, dict):
+                raise ValueError('invalid message')
+            calls = message.get('tool_calls')
+            if calls is None:
+                continue
+            if not isinstance(calls, list):
+                raise ValueError('invalid tool_calls')
+            for call in calls:
+                if not isinstance(call, dict):
+                    raise ValueError('invalid tool call')
+                function = call.get('function')
+                if not isinstance(function, dict):
+                    raise ValueError('invalid tool call function')
+                name = function.get('name')
+                if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+                    raise ValueError('invalid mapped tool call name')
 
 
 class BridgeServer(ThreadingHTTPServer):
@@ -105,6 +166,11 @@ class BridgeHandler(BaseHTTPRequestHandler):
                                      capture_output=True, timeout=TIMEOUT)
             if request.returncode != 0:
                 self.fail(400, 'Unsupported Responses request')
+                return
+            try:
+                validate_mapping(json.loads(decode_chunks(request.stdout)))
+            except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
+                self.fail(400, 'Invalid or unsupported tool mapping')
                 return
             url = self.server.upstream
             cls = http.client.HTTPSConnection if url.scheme == 'https' else http.client.HTTPConnection

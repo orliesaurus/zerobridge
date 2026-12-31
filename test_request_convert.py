@@ -67,6 +67,31 @@ expected_tools = [{"type": "function", "function": {k: v for k, v in tool.items(
                   for tool in tools]
 assert translated["tools"] == expected_tools, translated
 
+namespace_tools = [
+    tools[0],
+    {"type": "namespace", "name": "message_user", "description": "Talk to the user",
+     "tools": [
+         {"type": "function", "name": "request_user_input", "description": "Ask the user",
+          "parameters": {"type": "object", "properties": {"question": {"type": "string"}}},
+          "strict": True},
+         {"type": "function", "name": "notify_user",
+          "parameters": {"type": "object", "properties": {}}},
+     ]},
+]
+result = convert({"input": [message("user", "Use tools")], "tools": namespace_tools})
+assert result["exit"] == 0, result
+translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+expected_tools = [
+    {"type": "function", "function": {k: v for k, v in namespace_tools[0].items() if k != "type"}},
+    {"type": "function", "function": {
+        "name": "zbn--message_user--request_user_input", "description": "Ask the user",
+        "parameters": {"type": "object", "properties": {"question": {"type": "string"}}},
+        "strict": True}},
+    {"type": "function", "function": {
+        "name": "zbn--message_user--notify_user", "parameters": {"type": "object", "properties": {}}}},
+]
+assert translated["tools"] == expected_tools, translated
+
 history = [message("user", "Use ping"),
            {"type": "function_call", "call_id": "call_123", "name": "ping", "arguments": '{"text":"hi"}'},
            {"type": "function_call_output", "call_id": "call_123", "output": 'pong "hi"'}]
@@ -81,7 +106,14 @@ assert translated["messages"][1:] == [
 
 for request in [{"not_input": []}, {"input": [{"type": "function_call", "name": "exec_command"}]},
                 {"input": [{"type": "messagE", "role": "user", "content": [part("ignored")]}]},
-                {"input": [message("user", "ok") | {"content": [{"type": "input_image"}]}]}]:
+                {"input": [message("user", "ok") | {"content": [{"type": "input_image"}]}]},
+                {"input": [message("user", "ok")], "tools": [{"type": "web_search"}]},
+                {"input": [message("user", "ok")], "tools": [{"type": "fxxxxxxx", "name": "x",
+                                                               "parameters": {}}]},
+                {"input": [message("user", "ok")], "tools": [{"type": "namespace", "name": "n"}]},
+                {"input": [message("user", "ok")], "tools": [{
+                    "type": "namespace", "name": "n", "tools": [
+                        {"type": "custom", "name": "x", "parameters": {}}]}]}]:
     result = convert(request)
     assert result["exit"] == 99, result
-print("Message, tool definition, and tool-history conversion: 6 positive and 4 rejection cases passed")
+print("Message, tool definition, namespace tool, and tool-history conversion: 7 positive and 8 rejection cases passed")
