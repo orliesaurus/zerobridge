@@ -1,0 +1,69 @@
+; Verified portable AArch64 TCP fixture: listen on 127.0.0.1:18998,
+; echo a single read (up to 128 bytes), then exit.
+13 14 40 f9  ; ldr x19, [x0, #40]
+e9 0f 80 52  ; mov w9, #127
+69 02 00 39  ; strb w9, [x19]
+29 00 80 52  ; mov w9, #1
+69 0e 00 39  ; strb w9, [x19, #3]
+e0 03 13 aa  ; mov x0, x19
+c1 46 89 d2  ; mov x1, #18998
+02 01 80 d2  ; mov x2, #8
+8c ff ff 97  ; host_tcp_listen
+1f 00 00 f1  ; cmp x0, #0
+eb 06 00 54  ; b.lt failed
+f4 03 00 aa  ; mov x20, x0
+78 ff ff 97  ; host_poll_create
+1f 00 00 f1  ; cmp x0, #0
+6b 06 00 54  ; b.lt failed
+f5 03 00 aa  ; mov x21, x0
+e0 03 15 aa  ; mov x0, x21
+21 00 80 d2  ; mov x1, #1
+e2 03 14 aa  ; mov x2, x20
+23 00 80 d2  ; mov x3, #1
+24 00 80 d2  ; mov x4, #1
+6b ff ff 97  ; host_poll_ctl
+1f 00 00 f1  ; cmp x0, #0
+4b 05 00 54  ; b.lt failed
+e0 03 15 aa  ; mov x0, x21
+61 02 02 91  ; add x1, x19, #128
+22 00 80 d2  ; mov x2, #1
+03 71 82 d2  ; mov x3, #5000
+60 ff ff 97  ; host_poll_wait
+1f 04 00 f1  ; cmp x0, #1
+61 04 00 54  ; b.ne failed
+e0 03 14 aa  ; mov x0, x20
+70 ff ff 97  ; host_tcp_accept
+1f 00 00 f1  ; cmp x0, #0
+eb 03 00 54  ; b.lt failed
+f6 03 00 aa  ; mov x22, x0
+e0 03 15 aa  ; mov x0, x21
+21 00 80 d2  ; mov x1, #1
+e2 03 16 aa  ; mov x2, x22
+23 00 80 d2  ; mov x3, #1
+44 00 80 d2  ; mov x4, #2
+57 ff ff 97  ; host_poll_ctl
+1f 00 00 f1  ; cmp x0, #0
+cb 02 00 54  ; b.lt failed
+e0 03 15 aa  ; mov x0, x21
+61 02 02 91  ; add x1, x19, #128
+22 00 80 d2  ; mov x2, #1
+03 71 82 d2  ; mov x3, #5000
+4c ff ff 97  ; host_poll_wait
+1f 04 00 f1  ; cmp x0, #1
+e1 01 00 54  ; b.ne failed
+e0 03 16 aa  ; mov x0, x22
+61 02 10 91  ; add x1, x19, #1024
+02 10 80 d2  ; mov x2, #128
+c2 ff ff 97  ; host_read
+1f 00 00 f1  ; cmp x0, #0
+2d 01 00 54  ; b.le failed
+e2 03 00 aa  ; mov x2, x0
+e0 03 16 aa  ; mov x0, x22
+61 02 10 91  ; add x1, x19, #1024
+b8 ff ff 97  ; host_write
+1f 00 00 f1  ; cmp x0, #0
+6b 00 00 54  ; b.lt failed
+00 00 80 d2  ; mov x0, #0
+bc ff ff 97  ; host_exit
+60 0c 80 d2  ; failed: mov x0, #99
+ba ff ff 97  ; host_exit

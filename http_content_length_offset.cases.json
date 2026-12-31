@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"name": "empty", "stdin_hex": "", "stdout": "-1\n", "exit": 0},
+    {"name": "field_at_start", "stdin_hex": "636f6e74656e742d6c656e6774683a2031", "stdout": "15\n", "exit": 0},
+    {"name": "field_after_line", "stdin_hex": "580d0a636f6e74656e742d6c656e6774683a2031", "stdout": "18\n", "exit": 0},
+    {"name": "not_line_start", "stdin_hex": "78636f6e74656e742d6c656e6774683a", "stdout": "-1\n", "exit": 0},
+    {"name": "truncated", "stdin_hex": "636f6e74656e742d6c656e677468", "stdout": "-1\n", "exit": 0},
+    {"name": "wrong_case", "stdin_hex": "436f6e74656e742d4c656e6774683a", "stdout": "-1\n", "exit": 0}
+  ]
+}

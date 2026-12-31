@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {"name": "empty_input", "stdin_hex": "", "stdout": "0\n", "exit": 0},
+    {"name": "wrong_type", "stdin_hex": "22", "stdout": "0\n", "exit": 0},
+    {"name": "empty_object", "stdin_hex": "7b7d", "stdout": "2\n", "exit": 0},
+    {"name": "empty_array", "stdin_hex": "5b5d", "stdout": "2\n", "exit": 0},
+    {"name": "nested", "stdin_hex": "7b2261223a5b315d7d", "stdout": "9\n", "exit": 0},
+    {"name": "quoted_bracket", "stdin_hex": "7b2261223a227d227d", "stdout": "9\n", "exit": 0},
+    {"name": "escaped_quote", "stdin_hex": "7b2261223a225c22227d", "stdout": "10\n", "exit": 0},
+    {"name": "incomplete", "stdin_hex": "7b5b5d", "stdout": "0\n", "exit": 0},
+    {"name": "unterminated_string", "stdin_hex": "7b2261223a227d", "stdout": "0\n", "exit": 0}
+  ]
+}

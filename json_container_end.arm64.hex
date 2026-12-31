@@ -1,0 +1,53 @@
+; AArch64: x0 = bytes, x1 = length. Return end of a balanced JSON object/array.
+; Locates a boundary; does not validate matching bracket types, escapes, or UTF-8.
+21 06 00 b4  ; cbz x1, no_match
+03 00 40 39  ; ldrb w3, [x0]
+7f ec 01 71  ; cmp w3, #123
+60 00 00 54  ; b.eq init
+7f 6c 01 71  ; cmp w3, #91
+81 05 00 54  ; b.ne no_match
+22 00 80 d2  ; init: mov x2, #1
+24 00 80 d2  ; mov x4, #1
+05 00 80 d2  ; mov x5, #0
+06 00 80 d2  ; mov x6, #0
+5f 00 01 eb  ; loop: cmp x2, x1
+c2 04 00 54  ; b.hs no_match
+03 68 62 38  ; ldrb w3, [x0, x2]
+85 02 00 b5  ; cbnz x5, in_string
+7f 88 00 71  ; cmp w3, #34
+60 01 00 54  ; b.eq enter_string
+7f ec 01 71  ; cmp w3, #123
+60 01 00 54  ; b.eq open_nested
+7f 6c 01 71  ; cmp w3, #91
+20 01 00 54  ; b.eq open_nested
+7f f4 01 71  ; cmp w3, #125
+20 01 00 54  ; b.eq close_nested
+7f 74 01 71  ; cmp w3, #93
+e0 00 00 54  ; b.eq close_nested
+42 04 00 91  ; next: add x2, x2, #1
+f1 ff ff 17  ; b loop
+25 00 80 d2  ; enter_string: mov x5, #1
+fd ff ff 17  ; b next
+84 04 00 91  ; open_nested: add x4, x4, #1
+fb ff ff 17  ; b next
+84 04 00 f1  ; close_nested: subs x4, x4, #1
+00 02 00 54  ; b.eq found
+f8 ff ff 17  ; b next
+06 01 00 b5  ; in_string: cbnz x6, escaped
+7f 70 01 71  ; cmp w3, #92
+00 01 00 54  ; b.eq begin_escape
+7f 88 00 71  ; cmp w3, #34
+00 01 00 54  ; b.eq leave_string
+7f 80 00 71  ; cmp w3, #32
+43 01 00 54  ; b.lo no_match
+f0 ff ff 17  ; b next
+06 00 80 d2  ; escaped: mov x6, #0
+ee ff ff 17  ; b next
+26 00 80 d2  ; begin_escape: mov x6, #1
+ec ff ff 17  ; b next
+05 00 80 d2  ; leave_string: mov x5, #0
+ea ff ff 17  ; b next
+40 04 00 91  ; found: add x0, x2, #1
+c0 03 5f d6  ; ret
+00 00 80 d2  ; no_match: mov x0, #0
+c0 03 5f d6  ; ret

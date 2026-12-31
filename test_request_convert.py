@@ -1,0 +1,87 @@
+"""Check the ZeroLang message-only Responses-to-Chat conversion fixture."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+ZERO = Path(os.environ.get("ZERO_SOURCE", Path.home() / "p/zerolang"))
+
+
+def decode_chunks(data):
+    output = bytearray()
+    while True:
+        head, data = data.split(b"\r\n", 1)
+        size = int(head, 16)
+        if size == 0:
+            assert data == b"\r\n"
+            return bytes(output)
+        output.extend(data[:size])
+        assert data[size:size + 2] == b"\r\n"
+        data = data[size + 2:]
+
+
+def convert(request):
+    cmd = ["node", str(ZERO / "src/cli.ts"), "xplat-run", "--mode", "emu", "--target", "darwin-aarch64",
+           "--file", str(HERE / "request_convert_fixture.arm64.hex"), "--rodata", str(HERE / "request_convert.rodata"),
+           "--slots", "host_exit,host_read,host_write,host_mem_alloc", "--stdin", json.dumps(request, ensure_ascii=False), "--compact"]
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=True)
+    return json.loads(result.stdout)
+
+
+def part(text):
+    return {"type": "input_text", "text": text}
+
+
+def message(role, *texts):
+    return {"type": "message", "role": role, "content": [part(text) for text in texts]}
+
+
+cases = [
+    [],
+    [message("user", "Hello")],
+    [message("developer", "One", 'Two with "quotes" and \\slashes'), message("user", "Emoji 😀")],
+    [message("user", ""), message("assistant", "Done")],
+]
+for messages in cases:
+    result = convert({"model": "ignored", "input": messages})
+    assert result["exit"] == 0, result
+    translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+    expected = [{"role": msg["role"], "content": [{"type": "text", "text": p["text"]}
+                                                  for p in msg["content"]]} for msg in messages]
+    assert translated["model"] == "DeepSeek-V4.1-Flash-1214"
+    assert translated["parallel_tool_calls"] is False
+    assert translated["messages"] == expected, (translated, expected)
+
+tools = [
+    {"type": "function", "name": "exec_command", "description": "Run a command",
+     "parameters": {"type": "object", "properties": {"cmd": {"type": "string"}}, "required": ["cmd"]},
+     "strict": False},
+    {"type": "function", "name": "ping", "parameters": {"type": "object", "properties": {}}},
+]
+result = convert({"input": [message("user", "Use a tool")], "tools": tools})
+assert result["exit"] == 0, result
+translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+expected_tools = [{"type": "function", "function": {k: v for k, v in tool.items() if k != "type"}}
+                  for tool in tools]
+assert translated["tools"] == expected_tools, translated
+
+history = [message("user", "Use ping"),
+           {"type": "function_call", "call_id": "call_123", "name": "ping", "arguments": '{"text":"hi"}'},
+           {"type": "function_call_output", "call_id": "call_123", "output": 'pong "hi"'}]
+result = convert({"input": history})
+assert result["exit"] == 0, result
+translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+assert translated["messages"][1:] == [
+    {"role": "assistant", "content": None, "tool_calls": [{"id": "call_123", "type": "function",
+      "function": {"name": "ping", "arguments": '{"text":"hi"}'}}]},
+    {"role": "tool", "tool_call_id": "call_123", "content": 'pong "hi"'},
+], translated
+
+for request in [{"not_input": []}, {"input": [{"type": "function_call", "name": "exec_command"}]},
+                {"input": [{"type": "messagE", "role": "user", "content": [part("ignored")]}]},
+                {"input": [message("user", "ok") | {"content": [{"type": "input_image"}]}]}]:
+    result = convert(request)
+    assert result["exit"] == 99, result
+print("Message, tool definition, and tool-history conversion: 6 positive and 4 rejection cases passed")

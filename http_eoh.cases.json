@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"name": "empty", "stdin_hex": "", "stdout": "0\n", "exit": 0},
+    {"name": "short", "stdin_hex": "0d0a0d", "stdout": "0\n", "exit": 0},
+    {"name": "empty_headers", "stdin_hex": "0d0a0d0a", "stdout": "4\n", "exit": 0},
+    {"name": "headers_and_body", "stdin_hex": "61620d0a0d0a626f6479", "stdout": "6\n", "exit": 0},
+    {"name": "overlapping_prefix", "stdin_hex": "0d0a0d000d0a0d0a", "stdout": "8\n", "exit": 0},
+    {"name": "no_marker", "stdin_hex": "616263646566", "stdout": "0\n", "exit": 0}
+  ]
+}

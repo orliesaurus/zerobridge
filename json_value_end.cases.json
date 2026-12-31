@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {"name": "empty", "stdin_hex": "", "stdout": "0\n", "exit": 0},
+    {"name": "number", "stdin_hex": "2d31322e33342c", "stdout": "6\n", "exit": 0},
+    {"name": "boolean", "stdin_hex": "747275652c", "stdout": "4\n", "exit": 0},
+    {"name": "null_at_end", "stdin_hex": "6e756c6c", "stdout": "4\n", "exit": 0},
+    {"name": "string", "stdin_hex": "22615c2262222c", "stdout": "6\n", "exit": 0},
+    {"name": "object", "stdin_hex": "7b2261223a5b315d7d2c", "stdout": "9\n", "exit": 0},
+    {"name": "array", "stdin_hex": "5b7b7d2c227d225d2c", "stdout": "8\n", "exit": 0},
+    {"name": "unterminated_string", "stdin_hex": "2261", "stdout": "0\n", "exit": 0},
+    {"name": "immediate_delimiter", "stdin_hex": "2c", "stdout": "0\n", "exit": 0}
+  ]
+}

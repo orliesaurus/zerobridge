@@ -1,0 +1,20 @@
+; x0 = writable 10-byte buffer, x1 = chunk length (0..0xffffffff).
+; Write eight lowercase hexadecimal digits and CRLF; return 10.
+02 01 80 d2  ; mov x2, #8
+e3 03 01 aa  ; mov x3, x1
+42 04 00 d1  ; loop: sub x2, x2, #1
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls digit
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b store
+84 c0 00 91  ; digit: add x4, x4, #48
+04 68 22 38  ; store: strb w4, [x0, x2]
+63 fc 44 d3  ; lsr x3, x3, #4
+e2 fe ff b5  ; cbnz x2, loop
+a4 01 80 52  ; mov w4, #13
+04 20 00 39  ; strb w4, [x0, #8]
+44 01 80 52  ; mov w4, #10
+04 24 00 39  ; strb w4, [x0, #9]
+40 01 80 d2  ; mov x0, #10
+c0 03 5f d6  ; ret

@@ -1,0 +1,71 @@
+input
+role
+content
+text
+type
+{"model":"DeepSeek-V4.1-Flash-1214","stream":false,"messages":[
+{"role":
+,"content":[
+{"type":"text","text":
+}
+]}
+]
+,
+tools
+name
+description
+parameters
+strict
+function
+namespace
+{"type":"function","function":{"name":
+,"description":
+,"parameters":
+,"strict":
+]}
+,"tools":[
+}}
+call_id
+arguments
+output
+{"role":"assistant","content":null,"tool_calls":[{"id":
+,"type":"function","function":{"name":
+,"arguments":
+}}]}
+{"role":"tool","tool_call_id":
+,"content":
+choices
+message
+tool_calls
+id
+event: response.created
+data: {"type":"response.created","response":{"id":"resp_0","object":"response","status":"in_progress","output":[]}}
+
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"type":"message","id":"msg_0","role":"assistant","status":"completed","content":[{"type":"output_text","text":
+,"annotations":[]}]}}
+
+
+event: response.output_item.done
+data: {"type":"response.output_item.done","output_index":0,"item":{"type":"function_call","id":"fc_0","status":"completed","call_id":
+,"name":
+,"arguments":
+}}
+
+
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_0","object":"response","status":"completed","output":[]}}
+
+
+usage
+prompt_tokens
+completion_tokens
+total_tokens
+event: response.completed
+data: {"type":"response.completed","response":{"id":"resp_0","object":"response","status":"completed","output":[],"usage":{"input_tokens":
+,"output_tokens":
+,"total_tokens":
+}}}
+
+

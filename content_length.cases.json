@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {"name": "empty", "stdin_hex": "", "stdout": "-1\n", "exit": 0},
+    {"name": "zero", "stdin_hex": "30", "stdout": "0\n", "exit": 0},
+    {"name": "normal", "stdin_hex": "3132333435", "stdout": "12345\n", "exit": 0},
+    {"name": "limit", "stdin_hex": "3136373737323136", "stdout": "16777216\n", "exit": 0},
+    {"name": "over_limit", "stdin_hex": "3136373737323137", "stdout": "-1\n", "exit": 0},
+    {"name": "sign", "stdin_hex": "2d31", "stdout": "-1\n", "exit": 0},
+    {"name": "nondigit", "stdin_hex": "313261", "stdout": "-1\n", "exit": 0},
+    {"name": "too_long", "stdin_hex": "303030303030303031", "stdout": "-1\n", "exit": 0}
+  ]
+}

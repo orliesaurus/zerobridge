@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {"name": "empty_input", "stdin_hex": "", "stdout": "0\n", "exit": 0},
+    {"name": "missing_open", "stdin_hex": "61", "stdout": "0\n", "exit": 0},
+    {"name": "empty_string", "stdin_hex": "2222", "stdout": "2\n", "exit": 0},
+    {"name": "regular_string", "stdin_hex": "22616263227461696c", "stdout": "5\n", "exit": 0},
+    {"name": "escaped_quote", "stdin_hex": "22615c226222", "stdout": "6\n", "exit": 0},
+    {"name": "escaped_backslash", "stdin_hex": "225c5c22", "stdout": "4\n", "exit": 0},
+    {"name": "dangling_escape", "stdin_hex": "22615c", "stdout": "0\n", "exit": 0},
+    {"name": "raw_control", "stdin_hex": "22610a22", "stdout": "0\n", "exit": 0}
+  ]
+}

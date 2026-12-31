@@ -1,0 +1,11 @@
+; x0 = destination, x1 = source, x2 = length (0..4096).
+; Copy non-overlapping byte spans; return the number of bytes copied.
+03 00 80 d2  ; mov x3, #0
+7f 00 02 eb  ; loop: cmp x3, x2
+a2 00 00 54  ; b.hs done
+24 68 63 38  ; ldrb w4, [x1, x3]
+04 68 23 38  ; strb w4, [x0, x3]
+63 04 00 91  ; add x3, x3, #1
+fb ff ff 17  ; b loop
+e0 03 03 aa  ; done: mov x0, x3
+c0 03 5f d6  ; ret

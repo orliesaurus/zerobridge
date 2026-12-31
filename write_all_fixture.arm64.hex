@@ -1,0 +1,44 @@
+; Portable AArch64 fixture for a fixed-offset write-all subroutine.
+; Main reads stdin and uses the subroutine to write it to stdout.
+19 00 00 14  ; b main
+f3 53 be a9  ; write_all: stp x19, x20, [sp, #-32]!
+f5 7b 01 a9  ; stp x21, x30, [sp, #16]
+f3 03 00 aa  ; mov x19, x0
+f4 03 01 aa  ; mov x20, x1
+f5 03 02 aa  ; mov x21, x2
+95 01 00 b4  ; write_loop: cbz x21, write_done
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+e2 03 15 aa  ; mov x2, x21
+ea ff ff 97  ; host_write
+1f 00 00 f1  ; cmp x0, #0
+0d 01 00 54  ; b.le write_failed
+1f 00 15 eb  ; cmp x0, x21
+c8 00 00 54  ; b.hi write_failed
+94 02 00 8b  ; add x20, x20, x0
+b5 02 00 cb  ; sub x21, x21, x0
+f5 ff ff 17  ; b write_loop
+00 00 80 d2  ; write_done: mov x0, #0
+03 00 00 14  ; b write_restore
+00 00 80 92  ; write_failed: movn x0, #0
+1f 20 03 d5  ; nop
+f5 7b 41 a9  ; write_restore: ldp x21, x30, [sp, #16]
+f3 53 c2 a8  ; ldp x19, x20, [sp], #32
+c0 03 5f d6  ; ret
+13 14 40 f9  ; main: ldr x19, [x0, #40]
+00 00 80 d2  ; mov x0, #0
+e1 03 13 aa  ; mov x1, x19
+02 00 82 d2  ; mov x2, #4096
+db ff ff 97  ; host_read
+1f 00 00 f1  ; cmp x0, #0
+2b 01 00 54  ; b.lt failed
+e2 03 00 aa  ; mov x2, x0
+20 00 80 d2  ; mov x0, #1
+e1 03 13 aa  ; mov x1, x19
+de ff ff 97  ; bl write_all
+1f 00 00 f1  ; cmp x0, #0
+61 00 00 54  ; b.ne failed
+00 00 80 d2  ; mov x0, #0
+d5 ff ff 97  ; host_exit
+60 0c 80 d2  ; failed: mov x0, #99
+d3 ff ff 97  ; host_exit
