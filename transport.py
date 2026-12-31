@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import threading
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
@@ -140,6 +141,100 @@ class BridgeHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
+    def proxy_stream(self, upstream):
+        converter = HERE / 'response-stream-convert'
+        if not converter.is_file():
+            self.fail(502, 'Streaming converter is missing')
+            return
+        try:
+            proc = subprocess.Popen([str(converter)], stdin=subprocess.PIPE,
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        except OSError:
+            self.fail(502, 'Failed to start streaming converter')
+            return
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/event-stream')
+        self.send_header('Transfer-Encoding', 'chunked')
+        self.send_header('Connection', 'close')
+        self.end_headers()
+        state = {'client_error': False}
+
+        def reader():
+            try:
+                while True:
+                    data = proc.stdout.read(4096)
+                    if not data:
+                        break
+                    self.wfile.write(f'{len(data):x}\r\n'.encode() + data + b'\r\n')
+                    self.wfile.flush()
+            except (OSError, ValueError):
+                state['client_error'] = True
+
+        thread = threading.Thread(target=reader, daemon=True)
+        thread.start()
+        read_fn = getattr(upstream, 'read1', upstream.read)
+        pending = bytearray()
+        event_data = []
+        done = False
+        failed = False
+        while not done and not state['client_error']:
+            try:
+                chunk = read_fn(4096)
+            except (OSError, http.client.HTTPException, TimeoutError):
+                failed = True
+                break
+            if not chunk:
+                break
+            pending.extend(chunk)
+            while b'\n' in pending:
+                line, _, rest = pending.partition(b'\n')
+                pending = bytearray(rest)
+                line = line.rstrip(b'\r')
+                if line == b'':
+                    if event_data:
+                        payload = b' '.join(event_data)
+                        event_data = []
+                        if payload.strip() == b'[DONE]':
+                            done = True
+                            break
+                        if payload:
+                            try:
+                                proc.stdin.write(b'D' + payload + b'\n')
+                                proc.stdin.flush()
+                            except (BrokenPipeError, OSError):
+                                failed = True
+                                break
+                elif line.startswith(b'data:'):
+                    value = line[5:]
+                    if value.startswith(b' '):
+                        value = value[1:]
+                    event_data.append(value)
+            if failed:
+                break
+        try:
+            if done and not failed and not state['client_error']:
+                proc.stdin.write(b'E\n')
+            else:
+                proc.stdin.write(b'X\n')
+            proc.stdin.flush()
+            proc.stdin.close()
+        except (BrokenPipeError, OSError):
+            pass
+        try:
+            proc.wait(timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+            failed = True
+        thread.join(timeout=5)
+        if proc.returncode == 0 and not failed and not state['client_error']:
+            try:
+                self.wfile.write(b'0\r\n\r\n')
+                self.wfile.flush()
+            except (OSError, ValueError):
+                pass
+        self.close_connection = True
+
     def do_POST(self):
         if self.path != '/v1/responses':
             self.fail(404, 'Unknown endpoint')
@@ -185,10 +280,14 @@ class BridgeHandler(BaseHTTPRequestHandler):
                 conn.endheaders()
                 conn.send(request.stdout)
                 upstream = conn.getresponse()
-                body = upstream.read(LIMIT + 1)
                 if upstream.status != 200:
                     self.fail(502, f'Upstream returned HTTP {upstream.status}')
                     return
+                content_type = (upstream.getheader('Content-Type') or '').lower()
+                if content_type.startswith('text/event-stream'):
+                    self.proxy_stream(upstream)
+                    return
+                body = upstream.read(LIMIT + 1)
                 if len(body) > LIMIT:
                     self.fail(502, 'Upstream response too large')
                     return

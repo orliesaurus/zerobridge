@@ -1,0 +1,1679 @@
+; Portable Responses-to-Chat conversion fixture. Helpers occupy fixed offsets.
+; This initial fixture supports message inputs with text content only.
+56 05 00 14  ; b stream_main
+f3 53 be a9  ; write_all: stp x19, x20, [sp, #-32]!
+f5 7b 01 a9  ; stp x21, x30, [sp, #16]
+f3 03 00 aa  ; mov x19, x0
+f4 03 01 aa  ; mov x20, x1
+f5 03 02 aa  ; mov x21, x2
+95 01 00 b4  ; write_loop: cbz x21, write_done
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+e2 03 15 aa  ; mov x2, x21
+ea ff ff 97  ; host_write
+1f 00 00 f1  ; cmp x0, #0
+0d 01 00 54  ; b.le write_failed
+1f 00 15 eb  ; cmp x0, x21
+c8 00 00 54  ; b.hi write_failed
+94 02 00 8b  ; add x20, x20, x0
+b5 02 00 cb  ; sub x21, x21, x0
+f5 ff ff 17  ; b write_loop
+00 00 80 d2  ; write_done: mov x0, #0
+03 00 00 14  ; b write_restore
+00 00 80 92  ; write_failed: movn x0, #0
+1f 20 03 d5  ; nop
+f5 7b 41 a9  ; write_restore: ldp x21, x30, [sp, #16]
+f3 53 c2 a8  ; ldp x19, x20, [sp], #32
+c0 03 5f d6  ; ret
+f3 53 bc a9  ; send_chunk: stp x19, x20, [sp, #-64]!
+f5 7b 01 a9  ; stp x21, x30, [sp, #16]
+f3 03 00 aa  ; mov x19, x0
+f4 03 01 aa  ; mov x20, x1
+f5 03 02 aa  ; mov x21, x2
+e3 03 15 aa  ; mov x3, x21
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 9f 00 39  ; strb w4, [sp, #39]
+63 fc 44 d3  ; lsr x3, x3, #4
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 9b 00 39  ; strb w4, [sp, #38]
+63 fc 44 d3  ; lsr x3, x3, #4
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 97 00 39  ; strb w4, [sp, #37]
+63 fc 44 d3  ; lsr x3, x3, #4
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 93 00 39  ; strb w4, [sp, #36]
+63 fc 44 d3  ; lsr x3, x3, #4
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 8f 00 39  ; strb w4, [sp, #35]
+63 fc 44 d3  ; lsr x3, x3, #4
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 8b 00 39  ; strb w4, [sp, #34]
+63 fc 44 d3  ; lsr x3, x3, #4
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 87 00 39  ; strb w4, [sp, #33]
+63 fc 44 d3  ; lsr x3, x3, #4
+64 0c 40 92  ; and x4, x3, #15
+9f 24 00 f1  ; cmp x4, #9
+69 00 00 54  ; b.ls +12
+84 5c 01 91  ; add x4, x4, #87
+02 00 00 14  ; b +8
+84 c0 00 91  ; add x4, x4, #48
+e4 83 00 39  ; strb w4, [sp, #32]
+63 fc 44 d3  ; lsr x3, x3, #4
+a4 01 80 52  ; mov w4, #13
+e4 a3 00 39  ; strb w4, [sp, #40]
+44 01 80 52  ; mov w4, #10
+e4 a7 00 39  ; strb w4, [sp, #41]
+e0 03 13 aa  ; mov x0, x19
+e1 83 00 91  ; add x1, sp, #32
+42 01 80 d2  ; mov x2, #10
+9b ff ff 97  ; bl write_all
+1f 00 00 f1  ; cmp x0, #0
+e1 01 00 54  ; b.ne send_failed
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+e2 03 15 aa  ; mov x2, x21
+95 ff ff 97  ; bl write_all
+1f 00 00 f1  ; cmp x0, #0
+21 01 00 54  ; b.ne send_failed
+e0 03 13 aa  ; mov x0, x19
+e1 a3 00 91  ; add x1, sp, #40
+42 00 80 d2  ; mov x2, #2
+8f ff ff 97  ; bl write_all
+1f 00 00 f1  ; cmp x0, #0
+61 00 00 54  ; b.ne send_failed
+00 00 80 d2  ; mov x0, #0
+03 00 00 14  ; b send_restore
+00 00 80 92  ; send_failed: movn x0, #0
+1f 20 03 d5  ; nop
+f5 7b 41 a9  ; send_restore: ldp x21, x30, [sp, #16]
+f3 53 c4 a8  ; ldp x19, x20, [sp], #64
+c0 03 5f d6  ; ret
+fd 7b bf a9  ; emit_literal: stp x29, x30, [sp, #-16]!
+e2 03 01 aa  ; mov x2, x1
+a1 00 00 90  ; adrp x1, 0x18000
+21 00 00 8b  ; add x1, x1, x0
+20 00 80 d2  ; mov x0, #1
+80 ff ff 97  ; bl write_all
+fd 7b c1 a8  ; ldp x29, x30, [sp], #16
+c0 03 5f d6  ; ret
+e2 03 01 aa  ; emit_span: mov x2, x1
+e1 03 00 aa  ; mov x1, x0
+20 00 80 d2  ; mov x0, #1
+7a ff ff 17  ; b write_all
+a9 00 00 90  ; get_member: adrp x9, 0x18000
+22 01 02 8b  ; add x2, x9, x2
+01 00 00 14  ; b 0x22c
+; json_find_member at 0x22c follows unchanged.
+
+
+
+e1 0a 00 b4  
+c3 0a 00 b4  
+7f 00 01 f1  
+88 0a 00 54  
+08 00 40 39  
+1f ed 01 71  
+21 0a 00 54  
+24 00 80 d2  
+25 00 80 d2  
+06 00 80 d2  
+07 00 80 d2  
+9f 00 01 eb  
+62 09 00 54  
+08 68 64 38  
+46 02 00 b5  
+1f 89 00 71  
+c0 03 00 54  
+1f ed 01 71  
+20 01 00 54  
+1f 6d 01 71  
+e0 00 00 54  
+1f f5 01 71  
+e0 00 00 54  
+1f 75 01 71  
+a0 00 00 54  
+84 04 00 91  
+f1 ff ff 17  
+a5 04 00 91  
+fd ff ff 17  
+a5 04 00 f1  
+20 07 00 54  
+fa ff ff 17  
+07 01 00 b5  
+1f 71 01 71  
+00 01 00 54  
+1f 89 00 71  
+00 01 00 54  
+1f 81 00 71  
+23 06 00 54  
+f2 ff ff 17  
+07 00 80 d2  
+f0 ff ff 17  
+27 00 80 d2  
+ee ff ff 17  
+06 00 80 d2  
+ec ff ff 17  
+26 00 80 d2  
+bf 04 00 f1  
+21 fd ff 54  
+89 04 00 91  
+2a 01 03 8b  
+5f 01 01 eb  
+a2 fc ff 54  
+0b 00 80 d2  
+7f 01 03 eb  
+02 01 00 54  
+2c 01 0b 8b  
+20 00 00 14  
+4e 68 6b 38  
+bf 01 0e 6b  
+a1 fb ff 54  
+6b 05 00 91  
+f8 ff ff 17  
+0d 68 6a 38  
+bf 89 00 71  
+01 fb ff 54  
+4a 05 00 91  
+0e 00 80 d2  
+5f 01 01 eb  
+42 02 00 54  
+0d 68 6a 38  
+bf 81 00 71  
+60 01 00 54  
+bf 25 00 71  
+20 01 00 54  
+bf 29 00 71  
+e0 00 00 54  
+bf 35 00 71  
+a0 00 00 54  
+ce 00 00 b5  
+bf e9 00 71  
+01 f9 ff 54  
+2e 00 80 d2  
+4a 05 00 91  
+f0 ff ff 17  
+e0 03 0a aa  
+c0 03 5f d6  
+00 00 80 92  
+c0 03 5f d6  
+9f 01 01 eb  
+e2 f7 ff 54  
+0d 68 6c 38  
+de ff ff 17  
+
+; json_array_next at 0x3a0
+
+
+
+5f 00 01 eb  ; json_array_next:
+62 02 00 54  
+04 68 62 38  
+9f 80 00 71  
+a0 01 00 54  
+9f 24 00 71  
+60 01 00 54  
+9f 28 00 71  
+20 01 00 54  
+9f 34 00 71  
+e0 00 00 54  
+9f b0 00 71  
+a0 00 00 54  
+9f 74 01 71  
+c0 00 00 54  
+e0 03 02 aa  
+c0 03 5f d6  
+42 04 00 91  
+5f 00 01 eb  
+e3 fd ff 54  
+00 00 80 92  
+c0 03 5f d6  
+
+; json_value_end at 0x3f8
+
+
+e1 03 00 b4  ; json_value_end:
+03 00 40 39  
+7f 88 00 71  
+c0 03 00 54  
+7f ec 01 71  
+c0 06 00 54  
+7f 6c 01 71  
+80 06 00 54  
+02 00 80 d2  
+5f 00 01 eb  
+42 02 00 54  
+03 68 62 38  
+7f b0 00 71  
+e0 01 00 54  
+7f f4 01 71  
+a0 01 00 54  
+7f 74 01 71  
+60 01 00 54  
+7f 80 00 71  
+20 01 00 54  
+7f 24 00 71  
+e0 00 00 54  
+7f 28 00 71  
+a0 00 00 54  
+7f 34 00 71  
+60 00 00 54  
+42 04 00 91  
+ee ff ff 17  
+62 00 00 b4  
+e0 03 02 aa  
+c0 03 5f d6  
+00 00 80 d2  
+c0 03 5f d6  
+
+
+
+
+
+01 03 00 b4  
+03 00 40 39  
+7f 88 00 71  
+a1 02 00 54  
+22 00 80 d2  
+04 00 80 52  
+5f 00 01 eb  
+22 02 00 54  
+03 68 62 38  
+64 01 00 35  
+7f 88 00 71  
+60 01 00 54  
+7f 70 01 71  
+a0 00 00 54  
+7f 80 00 71  
+23 01 00 54  
+42 04 00 91  
+f5 ff ff 17  
+24 00 80 52  
+fd ff ff 17  
+04 00 80 52  
+fb ff ff 17  
+40 04 00 91  
+c0 03 5f d6  
+00 00 80 d2  
+c0 03 5f d6  
+
+
+
+
+21 06 00 b4  
+03 00 40 39  
+7f ec 01 71  
+60 00 00 54  
+7f 6c 01 71  
+81 05 00 54  
+22 00 80 d2  
+24 00 80 d2  
+05 00 80 d2  
+06 00 80 d2  
+5f 00 01 eb  
+c2 04 00 54  
+03 68 62 38  
+85 02 00 b5  
+7f 88 00 71  
+60 01 00 54  
+7f ec 01 71  
+60 01 00 54  
+7f 6c 01 71  
+20 01 00 54  
+7f f4 01 71  
+20 01 00 54  
+7f 74 01 71  
+e0 00 00 54  
+42 04 00 91  
+f1 ff ff 17  
+25 00 80 d2  
+fd ff ff 17  
+84 04 00 91  
+fb ff ff 17  
+84 04 00 f1  
+00 02 00 54  
+f8 ff ff 17  
+06 01 00 b5  
+7f 70 01 71  
+00 01 00 54  
+7f 88 00 71  
+00 01 00 54  
+7f 80 00 71  
+43 01 00 54  
+f0 ff ff 17  
+06 00 80 d2  
+ee ff ff 17  
+26 00 80 d2  
+ec ff ff 17  
+05 00 80 d2  
+ea ff ff 17  
+40 04 00 91  
+c0 03 5f d6  
+00 00 80 d2  
+c0 03 5f d6  
+13 14 40 f9  ; main: ldr x19, [x0, #40]
+b6 00 00 14  ; b collect_input
+e1 03 13 aa  ; mov x1, x19
+02 00 82 d2  ; mov x2, #4096
+88 fe ff 97  ; host_read
+1f 00 00 f1  ; cmp x0, #0
+0d 05 00 54  ; b.le failed
+f4 03 00 aa  ; mov x20, x0
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+02 00 80 d2  ; mov x2, #0
+a3 00 80 d2  ; mov x3, #5
+10 ff ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+0b 04 00 54  ; b.lt failed
+1f 00 14 eb  ; cmp x0, x20
+c2 03 00 54  ; b.hs failed
+75 02 00 8b  ; add x21, x19, x0
+81 02 00 cb  ; sub x1, x20, x0
+e0 03 15 aa  ; mov x0, x21
+7e ff ff 97  ; bl 0x3f8
+20 03 00 b4  ; cbz x0, failed
+f6 03 00 aa  ; mov x22, x0
+a0 03 80 d2  ; mov x0, #29
+e1 07 80 d2  ; mov x1, #63
+f7 fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 02 00 54  ; b.ne failed
+14 00 00 14  ; b messages_start
+e1 03 16 aa  ; mov x1, x22
+fa fe ff 97  ; bl emit_span
+1f 00 00 f1  ; cmp x0, #0
+c1 01 00 54  ; b.ne failed
+40 11 80 d2  ; mov x0, #138
+21 00 80 d2  ; mov x1, #1
+ed fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+21 01 00 54  ; b.ne failed
+20 00 80 d2  ; mov x0, #1
+e1 03 13 aa  ; mov x1, x19
+02 00 80 d2  ; mov x2, #0
+84 fe ff 97  ; bl send_chunk
+1f 00 00 f1  ; cmp x0, #0
+61 00 00 54  ; b.ne failed
+00 00 80 d2  ; mov x0, #0
+63 fe ff 97  ; host_exit
+60 0c 80 d2  ; failed: mov x0, #99
+61 fe ff 97  ; host_exit
+37 00 80 d2  ; messages_start: mov x23, #1
+18 00 80 d2  ; mov x24, #0
+e0 03 15 aa  ; message_loop: mov x0, x21
+e1 03 16 aa  ; mov x1, x22
+e2 03 17 aa  ; mov x2, x23
+47 ff ff 97  ; bl 0x3a0
+1f 00 00 f1  ; cmp x0, #0
+4b 0f 00 54  ; b.lt messages_done
+f7 03 00 aa  ; mov x23, x0
+b9 02 17 8b  ; add x25, x21, x23
+c1 02 17 cb  ; sub x1, x22, x23
+e0 03 19 aa  ; mov x0, x25
+56 ff ff 97  ; bl 0x3f8
+20 fe ff b4  ; cbz x0, failed
+fa 03 00 aa  ; mov x26, x0
+f7 02 1a 8b  ; add x23, x23, x26
+d8 00 00 b4  ; cbz x24, no_message_comma
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+cd fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+21 fd ff 54  ; b.ne failed
+26 01 00 14  ; no_message_comma: b item_dispatch
+01 01 80 d2  ; mov x1, #8
+c8 fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 fc ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+c2 00 80 d2  ; mov x2, #6
+83 00 80 d2  ; mov x3, #4
+cd fe ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+ab fb ff 54  ; b.lt failed
+1f 00 1a eb  ; cmp x0, x26
+62 fb ff 54  ; b.hs failed
+3b 03 00 8b  ; add x27, x25, x0
+41 03 00 cb  ; sub x1, x26, x0
+e0 03 1b aa  ; mov x0, x27
+3b ff ff 97  ; bl 0x3f8
+c0 fa ff b4  ; cbz x0, failed
+e1 03 00 aa  ; mov x1, x0
+e0 03 1b aa  ; mov x0, x27
+bd fe ff 97  ; bl emit_span
+1f 00 00 f1  ; cmp x0, #0
+21 fa ff 54  ; b.ne failed
+c0 0c 80 d2  ; mov x0, #102
+81 01 80 d2  ; mov x1, #12
+b0 fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 f9 ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+62 01 80 d2  ; mov x2, #11
+e3 00 80 d2  ; mov x3, #7
+b5 fe ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+ab f8 ff 54  ; b.lt failed
+1f 00 1a eb  ; cmp x0, x26
+62 f8 ff 54  ; b.hs failed
+3b 03 00 8b  ; add x27, x25, x0
+41 03 00 cb  ; sub x1, x26, x0
+e0 03 1b aa  ; mov x0, x27
+23 ff ff 97  ; bl 0x3f8
+c0 f7 ff b4  ; cbz x0, failed
+fd 03 00 aa  ; mov x29, x0
+3c 00 80 d2  ; mov x28, #1
+18 00 80 d2  ; mov x24, #0
+e0 03 1b aa  ; part_loop: mov x0, x27
+e1 03 1d aa  ; mov x1, x29
+e2 03 1c aa  ; mov x2, x28
+05 ff ff 97  ; bl 0x3a0
+1f 00 00 f1  ; cmp x0, #0
+2b 06 00 54  ; b.lt parts_done
+fc 03 00 aa  ; mov x28, x0
+79 03 1c 8b  ; add x25, x27, x28
+a1 03 1c cb  ; sub x1, x29, x28
+e0 03 19 aa  ; mov x0, x25
+14 ff ff 97  ; bl 0x3f8
+e0 f5 ff b4  ; cbz x0, failed
+fa 03 00 aa  ; mov x26, x0
+9c 03 1a 8b  ; add x28, x28, x26
+d8 00 00 b4  ; cbz x24, no_part_comma
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+8b fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+e1 f4 ff 54  ; b.ne failed
+38 00 80 d2  ; no_part_comma: mov x24, #1
+60 0e 80 d2  ; mov x0, #115
+c1 02 80 d2  ; mov x1, #22
+85 fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+21 f4 ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+62 02 80 d2  ; mov x2, #19
+83 00 80 d2  ; mov x3, #4
+8a fe ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+4b f3 ff 54  ; b.lt failed
+1f 00 1a eb  ; cmp x0, x26
+02 f3 ff 54  ; b.hs failed
+39 03 00 8b  ; add x25, x25, x0
+41 03 00 cb  ; sub x1, x26, x0
+23 03 40 39  ; ldrb w3, [x25]
+7f 88 00 71  ; cmp w3, #34
+61 f2 ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+f5 fe ff 97  ; bl 0x3f8
+00 f2 ff b4  ; cbz x0, failed
+e1 03 00 aa  ; mov x1, x0
+e0 03 19 aa  ; mov x0, x25
+77 fe ff 97  ; bl emit_span
+1f 00 00 f1  ; cmp x0, #0
+61 f1 ff 54  ; b.ne failed
+40 11 80 d2  ; mov x0, #138
+21 00 80 d2  ; mov x1, #1
+6a fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+c1 f0 ff 54  ; b.ne failed
+cb ff ff 17  ; b part_loop
+80 11 80 d2  ; parts_done: mov x0, #140
+41 00 80 d2  ; mov x1, #2
+64 fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 f0 ff 54  ; b.ne failed
+38 00 80 d2  ; mov x24, #1
+82 ff ff 17  ; b message_loop
+e0 11 80 d2  ; messages_done: mov x0, #143
+21 00 80 d2  ; mov x1, #1
+5d fe ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+21 ef ff 54  ; b.ne failed
+49 00 00 14  ; b tools_start
+00 20 a0 d2  ; collect_input: mov x0, #16777216
+c8 fd ff 97  ; host_mem_alloc
+1f 00 00 f1  ; cmp x0, #0
+8b ee ff 54  ; b.lt failed
+fc 03 00 aa  ; mov x28, x0
+18 00 80 d2  ; mov x24, #0
+00 00 80 d2  ; input_read: mov x0, #0
+61 02 10 91  ; add x1, x19, #1024
+02 00 82 d2  ; mov x2, #4096
+cc fd ff 97  ; host_read
+1f 00 00 f1  ; cmp x0, #0
+8b ed ff 54  ; b.lt failed
+a0 02 00 b4  ; cbz x0, input_end
+1f 04 40 f1  ; cmp x0, #4096
+28 ed ff 54  ; b.hi failed
+f7 03 00 aa  ; mov x23, x0
+19 00 80 d2  ; mov x25, #0
+3f 03 17 eb  ; input_copy: cmp x25, x23
+a2 01 00 54  ; b.hs input_copied
+60 02 10 91  ; add x0, x19, #1024
+28 2f 40 92  ; and x8, x25, #4095
+03 68 68 38  ; ldrb w3, [x0, x8]
+09 03 19 8b  ; add x9, x24, x25
+07 20 a0 d2  ; mov x7, #16777216
+3f 01 07 eb  ; cmp x9, x7
+c2 eb ff 54  ; b.hs failed
+29 5d 40 92  ; and x9, x9, #16777215
+81 03 09 8b  ; add x1, x28, x9
+23 00 00 39  ; strb w3, [x1]
+39 07 00 91  ; add x25, x25, #1
+f3 ff ff 17  ; b input_copy
+18 03 17 8b  ; input_copied: add x24, x24, x23
+e6 ff ff 17  ; b input_read
+d8 ea ff b4  ; input_end: cbz x24, failed
+f4 03 18 aa  ; mov x20, x24
+f3 03 1c aa  ; mov x19, x28
+e1 00 00 14  ; b response_main
+f3 53 bd a9  ; emit_field: stp x19, x20, [sp, #-48]!
+f5 5b 01 a9  ; stp x21, x22, [sp, #16]
+fe 13 00 f9  ; str x30, [sp, #32]
+f3 03 00 aa  ; mov x19, x0
+f4 03 01 aa  ; mov x20, x1
+f5 03 04 aa  ; mov x21, x4
+f6 03 05 aa  ; mov x22, x5
+39 fe ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+6b 02 00 54  ; b.lt field_missing
+1f 00 14 eb  ; cmp x0, x20
+62 02 00 54  ; b.hs field_failed
+73 02 00 8b  ; add x19, x19, x0
+81 02 00 cb  ; sub x1, x20, x0
+e0 03 13 aa  ; mov x0, x19
+a7 fe ff 97  ; bl 0x3f8
+c0 01 00 b4  ; cbz x0, field_failed
+f4 03 00 aa  ; mov x20, x0
+e0 03 15 aa  ; mov x0, x21
+e1 03 16 aa  ; mov x1, x22
+20 fe ff 97  ; bl emit_literal
+20 01 00 b5  ; cbnz x0, field_failed
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+24 fe ff 97  ; bl emit_span
+a0 00 00 b5  ; cbnz x0, field_failed
+00 00 80 d2  ; mov x0, #0
+04 00 00 14  ; b field_restore
+20 00 80 d2  ; field_missing: mov x0, #1
+02 00 00 14  ; b field_restore
+00 00 80 92  ; field_failed: movn x0, #0
+fe 13 40 f9  ; field_restore: ldr x30, [sp, #32]
+f5 5b 41 a9  ; ldp x21, x22, [sp, #16]
+f3 53 c3 a8  ; ldp x19, x20, [sp], #48
+c0 03 5f d6  ; ret
+e0 03 13 aa  ; tools_start: mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+62 12 80 d2  ; mov x2, #147
+a3 00 80 d2  ; mov x3, #5
+19 fe ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+8b e3 ff 54  ; b.lt 0x634
+1f 00 14 eb  ; cmp x0, x20
+e2 e4 ff 54  ; b.hs failed
+75 02 00 8b  ; add x21, x19, x0
+81 02 00 cb  ; sub x1, x20, x0
+e0 03 15 aa  ; mov x0, x21
+87 fe ff 97  ; bl 0x3f8
+40 e4 ff b4  ; cbz x0, failed
+f6 03 00 aa  ; mov x22, x0
+37 00 80 d2  ; mov x23, #1
+18 00 80 d2  ; mov x24, #0
+60 24 80 d2  ; mov x0, #291
+41 01 80 d2  ; mov x1, #10
+fe fd ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 e3 ff 54  ; b.ne failed
+e0 03 15 aa  ; tool_loop: mov x0, x21
+e1 03 16 aa  ; mov x1, x22
+e2 03 17 aa  ; mov x2, x23
+64 fe ff 97  ; bl 0x3a0
+1f 00 00 f1  ; cmp x0, #0
+8b 09 00 54  ; b.lt tools_done
+f7 03 00 aa  ; mov x23, x0
+b9 02 17 8b  ; add x25, x21, x23
+c1 02 17 cb  ; sub x1, x22, x23
+e0 03 19 aa  ; mov x0, x25
+73 fe ff 97  ; bl 0x3f8
+c0 e1 ff b4  ; cbz x0, failed
+fa 03 00 aa  ; mov x26, x0
+f7 02 1a 8b  ; add x23, x23, x26
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+02 03 80 d2  ; mov x2, #24
+83 00 80 d2  ; mov x3, #4
+f5 fd ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+ab e0 ff 54  ; b.lt failed
+1f 00 1a eb  ; cmp x0, x26
+62 e0 ff 54  ; b.hs failed
+3b 03 00 8b  ; add x27, x25, x0
+41 03 00 cb  ; sub x1, x26, x0
+e0 03 1b aa  ; mov x0, x27
+63 fe ff 97  ; bl 0x3f8
+1f 28 00 f1  ; cmp x0, #10
+81 fc ff 54  ; b.ne tool_loop
+63 07 40 39  ; ldrb w3, [x27, #1]
+7f 98 01 71  ; cmp w3, #102
+21 fc ff 54  ; b.ne tool_loop
+d8 00 00 b4  ; cbz x24, no_tool_comma
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+d8 fd ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 de ff 54  ; b.ne failed
+38 00 80 d2  ; no_tool_comma: mov x24, #1
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+22 13 80 d2  ; mov x2, #153
+83 00 80 d2  ; mov x3, #4
+e4 19 80 d2  ; mov x4, #207
+c5 04 80 d2  ; mov x5, #38
+9a ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+41 dd ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+c2 13 80 d2  ; mov x2, #158
+63 01 80 d2  ; mov x3, #11
+c4 1e 80 d2  ; mov x4, #246
+e5 01 80 d2  ; mov x5, #15
+91 ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+2b dc ff 54  ; b.lt failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+42 15 80 d2  ; mov x2, #170
+43 01 80 d2  ; mov x3, #10
+c4 20 80 d2  ; mov x4, #262
+c5 01 80 d2  ; mov x5, #14
+88 ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+01 db ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+a2 16 80 d2  ; mov x2, #181
+c3 00 80 d2  ; mov x3, #6
+a4 22 80 d2  ; mov x4, #277
+45 01 80 d2  ; mov x5, #10
+7f ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+eb d9 ff 54  ; b.lt failed
+c0 25 80 d2  ; mov x0, #302
+41 00 80 d2  ; mov x1, #2
+ae fd ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 d9 ff 54  ; b.ne failed
+b0 ff ff 17  ; b tool_loop
+e0 11 80 d2  ; tools_done: mov x0, #143
+21 00 80 d2  ; mov x1, #1
+a8 fd ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 d8 ff 54  ; b.ne failed
+b6 fe ff 17  ; b 0x634
+e0 03 19 aa  ; item_dispatch: mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+02 03 80 d2  ; mov x2, #24
+83 00 80 d2  ; mov x3, #4
+ac fd ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+8b d7 ff 54  ; b.lt failed
+1f 00 1a eb  ; cmp x0, x26
+42 d7 ff 54  ; b.hs failed
+3b 03 00 8b  ; add x27, x25, x0
+41 03 00 cb  ; sub x1, x26, x0
+e0 03 1b aa  ; mov x0, x27
+1a fe ff 97  ; bl 0x3f8
+1f 24 00 f1  ; cmp x0, #9
+c0 00 00 54  ; b.eq item_message
+1f 3c 00 f1  ; cmp x0, #15
+c0 00 00 54  ; b.eq item_call
+1f 58 00 f1  ; cmp x0, #22
+a0 04 00 54  ; b.eq item_output
+af fe ff 17  ; b failed
+a0 0b 80 d2  ; item_message: mov x0, #93
+c6 fe ff 17  ; b 0x6cc
+e0 03 19 aa  ; item_call: mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+22 26 80 d2  ; mov x2, #305
+e3 00 80 d2  ; mov x3, #7
+44 29 80 d2  ; mov x4, #330
+e5 06 80 d2  ; mov x5, #55
+54 ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+81 d4 ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+22 13 80 d2  ; mov x2, #153
+83 00 80 d2  ; mov x3, #4
+44 30 80 d2  ; mov x4, #386
+c5 04 80 d2  ; mov x5, #38
+4b ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+61 d3 ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+22 27 80 d2  ; mov x2, #313
+23 01 80 d2  ; mov x3, #9
+24 35 80 d2  ; mov x4, #425
+a5 01 80 d2  ; mov x5, #13
+42 ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+41 d2 ff 54  ; b.ne failed
+e0 36 80 d2  ; mov x0, #439
+81 00 80 d2  ; mov x1, #4
+71 fd ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 d1 ff 54  ; b.ne failed
+18 00 00 14  ; b item_done
+e0 03 19 aa  ; item_output: mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+22 26 80 d2  ; mov x2, #305
+e3 00 80 d2  ; mov x3, #7
+84 37 80 d2  ; mov x4, #444
+c5 03 80 d2  ; mov x5, #30
+33 ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+61 d0 ff 54  ; b.ne failed
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+62 28 80 d2  ; mov x2, #323
+c3 00 80 d2  ; mov x3, #6
+64 3b 80 d2  ; mov x4, #475
+65 01 80 d2  ; mov x5, #11
+2a ff ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+41 cf ff 54  ; b.ne failed
+40 11 80 d2  ; mov x0, #138
+21 00 80 d2  ; mov x1, #1
+59 fd ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 ce ff 54  ; b.ne failed
+38 00 80 d2  ; item_done: mov x24, #1
+77 fe ff 17  ; b message_loop
+ab 00 00 14  ; response_main: b response_init
+e1 03 14 aa  ; mov x1, x20
+e2 3c 80 d2  ; mov x2, #487
+e3 00 80 d2  ; mov x3, #7
+73 00 00 94  ; bl select_member
+a0 cd ff b4  ; cbz x0, failed
+f5 03 00 aa  ; mov x21, x0
+86 00 00 14  ; b choices_bound
+22 00 80 d2  ; mov x2, #1
+b7 fd ff 97  ; bl 0x3a0
+1f 00 00 f1  ; cmp x0, #0
+eb cc ff 54  ; b.lt failed
+b5 02 00 8b  ; add x21, x21, x0
+c1 02 00 cb  ; sub x1, x22, x0
+e0 03 15 aa  ; mov x0, x21
+c7 fd ff 97  ; bl 0x3f8
+40 cc ff b4  ; cbz x0, failed
+e1 03 00 aa  ; mov x1, x0
+e0 03 15 aa  ; mov x0, x21
+e2 3d 80 d2  ; mov x2, #495
+e3 00 80 d2  ; mov x3, #7
+62 00 00 94  ; bl select_member
+80 cb ff b4  ; cbz x0, failed
+7a 00 00 14  ; b message_bound
+1f 20 03 d5  ; nop
+a0 40 80 d2  ; mov x0, #517
+a1 11 80 d2  ; mov x1, #141
+39 fd ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 ca ff 54  ; b.ne failed
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+e2 3e 80 d2  ; mov x2, #503
+43 01 80 d2  ; mov x3, #10
+55 00 00 94  ; bl select_member
+20 07 00 b4  ; cbz x0, response_message
+03 00 40 39  ; ldrb w3, [x0]
+7f 6c 01 71  ; cmp w3, #91
+c1 06 00 54  ; b.ne response_message
+f5 03 00 aa  ; mov x21, x0
+b8 01 00 14  ; b response_tools_setup
+22 00 80 d2  ; mov x2, #1
+96 fd ff 97  ; bl 0x3a0
+1f 00 00 f1  ; cmp x0, #0
+0b 06 00 54  ; b.lt response_message
+b5 02 00 8b  ; add x21, x21, x0
+c1 02 00 cb  ; sub x1, x22, x0
+e0 03 15 aa  ; mov x0, x21
+a6 fd ff 97  ; bl 0x3f8
+20 c8 ff b4  ; cbz x0, failed
+70 00 00 14  ; b check_single_tool
+c1 01 00 14  ; b response_emit_tool_prefix
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+e0 03 15 aa  ; mov x0, x21
+e1 03 16 aa  ; mov x1, x22
+82 17 80 d2  ; mov x2, #188
+03 01 80 d2  ; mov x3, #8
+37 00 00 94  ; bl select_member
+20 c6 ff b4  ; cbz x0, failed
+f7 03 00 aa  ; mov x23, x0
+56 00 00 14  ; b function_bound
+e0 03 17 aa  ; mov x0, x23
+e1 03 18 aa  ; mov x1, x24
+d8 00 00 14  ; b emit_decoded_tool_name
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 00 00 f1  ; response_name_return: cmp x0, #0
+e1 c4 ff 54  ; b.ne failed
+1f 20 03 d5  ; nop
+e0 03 17 aa  ; mov x0, x23
+e1 03 18 aa  ; mov x1, x24
+22 27 80 d2  ; mov x2, #313
+23 01 80 d2  ; mov x3, #9
+c4 85 80 d2  ; mov x4, #1070
+a5 01 80 d2  ; mov x5, #13
+cd fe ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+a1 c3 ff 54  ; b.ne failed
+80 87 80 d2  ; mov x0, #1084
+81 00 80 d2  ; mov x1, #4
+fc fc ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 c3 ff 54  ; b.ne failed
+cb 01 00 14  ; b response_tool_next
+e0 03 13 aa  ; response_message: mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+62 01 80 d2  ; mov x2, #11
+e3 00 80 d2  ; mov x3, #7
+64 52 80 d2  ; mov x4, #659
+45 1a 80 d2  ; mov x5, #210
+be fe ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+c1 c1 ff 54  ; b.ne failed
+c0 6c 80 d2  ; mov x0, #870
+e1 02 80 d2  ; mov x1, #23
+ed fc ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+21 c1 ff 54  ; b.ne failed
+45 00 00 14  ; response_finish: b completed_usage
+e1 11 80 d2  ; mov x1, #143
+e8 fc ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 c0 ff 54  ; b.ne failed
+20 00 80 d2  ; mov x0, #1
+e1 03 13 aa  ; mov x1, x19
+02 00 80 d2  ; mov x2, #0
+7f fc ff 97  ; bl send_chunk
+1f 00 00 f1  ; cmp x0, #0
+c1 bf ff 54  ; b.ne failed
+00 00 80 d2  ; mov x0, #0
+5e fc ff 97  ; host_exit
+f3 53 be a9  ; select_member: stp x19, x20, [sp, #-32]!
+fe 0b 00 f9  ; str x30, [sp, #16]
+f3 03 00 aa  ; mov x19, x0
+f4 03 01 aa  ; mov x20, x1
+e5 fc ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+6b 01 00 54  ; b.lt select_missing
+1f 00 14 eb  ; cmp x0, x20
+22 01 00 54  ; b.hs select_missing
+73 02 00 8b  ; add x19, x19, x0
+81 02 00 cb  ; sub x1, x20, x0
+e0 03 13 aa  ; mov x0, x19
+53 fd ff 97  ; bl 0x3f8
+80 00 00 b4  ; cbz x0, select_missing
+e1 03 00 aa  ; mov x1, x0
+e0 03 13 aa  ; mov x0, x19
+03 00 00 14  ; b select_restore
+00 00 80 d2  ; select_missing: mov x0, #0
+01 00 80 d2  ; mov x1, #0
+fe 0b 40 f9  ; select_restore: ldr x30, [sp, #16]
+f3 53 c2 a8  ; ldp x19, x20, [sp], #32
+c0 03 5f d6  ; ret
+a9 02 13 cb  ; choices_bound: sub x9, x21, x19
+96 02 09 cb  ; sub x22, x20, x9
+e1 03 16 aa  ; mov x1, x22
+78 ff ff 17  ; b 0xcc0
+09 00 13 cb  ; message_bound: sub x9, x0, x19
+94 02 09 cb  ; sub x20, x20, x9
+f3 03 00 aa  ; mov x19, x0
+85 ff ff 17  ; b 0xd04
+a9 02 13 cb  ; tools_bound: sub x9, x21, x19
+96 02 09 cb  ; sub x22, x20, x9
+e1 03 16 aa  ; mov x1, x22
+91 ff ff 17  ; b 0xd44
+e9 02 15 cb  ; function_bound: sub x9, x23, x21
+d8 02 09 cb  ; sub x24, x22, x9
+a9 ff ff 17  ; b 0xdb0
+a9 02 13 cb  ; tools_bound_checked: sub x9, x21, x19
+96 02 09 cb  ; sub x22, x20, x9
+f9 03 15 aa  ; mov x25, x21
+fa 03 16 aa  ; mov x26, x22
+e1 03 16 aa  ; mov x1, x22
+88 ff ff 17  ; b 0xd44
+f6 03 00 aa  ; check_single_tool: mov x22, x0
+a2 02 19 cb  ; sub x2, x21, x25
+42 00 16 8b  ; add x2, x2, x22
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+19 fd ff 97  ; bl 0x3a0
+1f 00 00 f1  ; cmp x0, #0
+2a b9 ff 54  ; b.ge failed
+89 ff ff 17  ; b 0xd6c
+fb 03 13 aa  ; response_init: mov x27, x19
+fc 03 14 aa  ; mov x28, x20
+e0 03 13 aa  ; mov x0, x19
+53 ff ff 17  ; b 0xca4
+e0 03 1b aa  ; completed_usage: mov x0, x27
+e1 03 1c aa  ; mov x1, x28
+22 9a 80 d2  ; mov x2, #1233
+a3 00 80 d2  ; mov x3, #5
+c4 ff ff 97  ; bl select_member
+a0 04 00 b4  ; cbz x0, usage_missing
+f7 03 00 aa  ; mov x23, x0
+09 00 1b cb  ; sub x9, x0, x27
+98 03 09 cb  ; sub x24, x28, x9
+e0 03 17 aa  ; mov x0, x23
+e1 03 18 aa  ; mov x1, x24
+e2 9a 80 d2  ; mov x2, #1239
+a3 01 80 d2  ; mov x3, #13
+84 a0 80 d2  ; mov x4, #1284
+85 14 80 d2  ; mov x5, #164
+62 fe ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+41 b6 ff 54  ; b.ne failed
+e0 03 17 aa  ; mov x0, x23
+e1 03 18 aa  ; mov x1, x24
+a2 9c 80 d2  ; mov x2, #1253
+23 02 80 d2  ; mov x3, #17
+24 b5 80 d2  ; mov x4, #1449
+25 02 80 d2  ; mov x5, #17
+59 fe ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+21 b5 ff 54  ; b.ne failed
+e0 03 17 aa  ; mov x0, x23
+e1 03 18 aa  ; mov x1, x24
+e2 9e 80 d2  ; mov x2, #1271
+83 01 80 d2  ; mov x3, #12
+64 b7 80 d2  ; mov x4, #1467
+05 02 80 d2  ; mov x5, #16
+50 fe ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+01 b4 ff 54  ; b.ne failed
+80 b9 80 d2  ; mov x0, #1484
+a1 00 80 d2  ; mov x1, #5
+7f fc ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 b3 ff 54  ; b.ne failed
+97 ff ff 17  ; b 0xe5c
+20 88 80 d2  ; usage_missing: mov x0, #1089
+91 ff ff 17  ; b 0xe4c
+
+; emit_decoded_span at 0x100c
+f3 53 be a9  ; emit_decoded_span: stp x19, x20, [sp, #-32]!
+fe 0b 00 f9  ; str x30, [sp, #16]
+f3 03 00 aa  ; mov x19, x0
+f4 03 01 aa  ; mov x20, x1
+34 07 00 b4  ; dec_loop: cbz x20, dec_done
+63 02 40 39  ; ldrb w3, [x19]
+7f b4 00 71  ; cmp w3, #45
+81 05 00 54  ; b.ne dec_byte
+9f 0e 00 f1  ; cmp x20, #3
+c3 06 00 54  ; b.lo dec_fail
+64 06 40 39  ; ldrb w4, [x19, #1]
+66 0a 40 39  ; ldrb w6, [x19, #2]
+9f c0 00 71  ; cmp w4, #48
+43 06 00 54  ; b.lo dec_fail
+9f e4 00 71  ; cmp w4, #57
+a9 01 00 54  ; b.ls dec_hi_digit
+9f 84 01 71  ; cmp w4, #97
+a3 00 00 54  ; b.lo dec_hi_upper
+9f 98 01 71  ; cmp w4, #102
+88 05 00 54  ; b.hi dec_fail
+85 5c 01 51  ; sub w5, w4, #87
+08 00 00 14  ; b dec_hi_ready
+9f 04 01 71  ; dec_hi_upper: cmp w4, #65
+03 05 00 54  ; b.lo dec_fail
+9f 18 01 71  ; cmp w4, #70
+c8 04 00 54  ; b.hi dec_fail
+85 dc 00 51  ; sub w5, w4, #55
+02 00 00 14  ; b dec_hi_ready
+85 c0 00 51  ; dec_hi_digit: sub w5, w4, #48
+df c0 00 71  ; dec_hi_ready: cmp w6, #48
+23 04 00 54  ; b.lo dec_fail
+df e4 00 71  ; cmp w6, #57
+a9 01 00 54  ; b.ls dec_lo_digit
+df 84 01 71  ; cmp w6, #97
+a3 00 00 54  ; b.lo dec_lo_upper
+df 98 01 71  ; cmp w6, #102
+68 03 00 54  ; b.hi dec_fail
+c7 5c 01 51  ; sub w7, w6, #87
+08 00 00 14  ; b dec_lo_ready
+df 04 01 71  ; dec_lo_upper: cmp w6, #65
+e3 02 00 54  ; b.lo dec_fail
+df 18 01 71  ; cmp w6, #70
+a8 02 00 54  ; b.hi dec_fail
+c7 dc 00 51  ; sub w7, w6, #55
+02 00 00 14  ; b dec_lo_ready
+c7 c0 00 51  ; dec_lo_digit: sub w7, w6, #48
+a5 6c 1c 53  ; dec_lo_ready: lsl w5, w5, #4
+a3 00 07 0b  ; add w3, w5, w7
+73 0e 00 91  ; add x19, x19, #3
+94 0e 00 d1  ; sub x20, x20, #3
+03 00 00 14  ; b dec_emit
+73 06 00 91  ; dec_byte: add x19, x19, #1
+94 06 00 d1  ; sub x20, x20, #1
+e3 63 00 39  ; dec_emit: strb w3, [sp, #24]
+20 00 80 d2  ; mov x0, #1
+e1 63 00 91  ; add x1, sp, #24
+22 00 80 d2  ; mov x2, #1
+dd fb ff 97  ; bl send_chunk
+1f 00 00 f1  ; cmp x0, #0
+81 00 00 54  ; b.ne dec_fail
+c8 ff ff 17  ; b dec_loop
+00 00 80 d2  ; dec_done: mov x0, #0
+02 00 00 14  ; b dec_restore
+20 00 80 d2  ; dec_fail: mov x0, #1
+fe 0b 40 f9  ; dec_restore: ldr x30, [sp, #16]
+f3 53 c2 a8  ; ldp x19, x20, [sp], #32
+c0 03 5f d6  ; ret
+
+; emit_decoded_tool_name at 0x1118
+f3 53 bc a9  ; emit_decoded_tool_name: stp x19, x20, [sp, #-64]!
+f5 5b 01 a9  ; stp x21, x22, [sp, #16]
+f3 03 00 aa  ; mov x19, x0
+f4 03 01 aa  ; mov x20, x1
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+22 13 80 d2  ; mov x2, #153
+83 00 80 d2  ; mov x3, #4
+51 ff ff 97  ; bl select_member
+e0 11 00 b4  ; cbz x0, rfail
+f5 03 00 aa  ; mov x21, x0
+61 02 14 8b  ; add x1, x19, x20
+21 00 15 cb  ; sub x1, x1, x21
+e0 03 15 aa  ; mov x0, x21
+aa fc ff 97  ; bl json_value_end
+20 11 00 b4  ; cbz x0, rfail
+f6 03 00 aa  ; mov x22, x0
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+df 0a 00 f1  ; cmp x22, #2
+83 10 00 54  ; b.lo rfail
+a3 02 40 39  ; ldrb w3, [x21]
+7f 88 00 71  ; cmp w3, #34
+21 10 00 54  ; b.ne rfail
+a1 02 16 8b  ; add x1, x21, x22
+21 04 00 d1  ; sub x1, x1, #1
+23 00 40 39  ; ldrb w3, [x1]
+7f 88 00 71  ; cmp w3, #34
+81 0f 00 54  ; b.ne rfail
+b3 06 00 91  ; add x19, x21, #1
+d4 0a 00 d1  ; sub x20, x22, #2
+9f 16 00 f1  ; cmp x20, #5
+63 02 00 54  ; b.lo rpass
+63 02 40 39  ; ldrb w3, [x19]
+7f e8 01 71  ; cmp w3, #122
+01 02 00 54  ; b.ne rpass
+63 06 40 39  ; ldrb w3, [x19, #1]
+7f 88 01 71  ; cmp w3, #98
+a1 01 00 54  ; b.ne rpass
+63 0e 40 39  ; ldrb w3, [x19, #3]
+7f b4 00 71  ; cmp w3, #45
+41 01 00 54  ; b.ne rpass
+63 12 40 39  ; ldrb w3, [x19, #4]
+7f b4 00 71  ; cmp w3, #45
+e1 00 00 54  ; b.ne rpass
+63 0a 40 39  ; ldrb w3, [x19, #2]
+7f b8 01 71  ; cmp w3, #110
+c0 04 00 54  ; b.eq rnamespaced
+7f 98 01 71  ; cmp w3, #102
+a0 01 00 54  ; b.eq rflat_encoded
+66 00 00 14  ; b rfail
+a0 84 80 d2  ; rpass: mov x0, #1061
+01 01 80 d2  ; mov x1, #8
+01 fc ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+21 0c 00 54  ; b.ne rfail
+e0 03 15 aa  ; mov x0, x21
+e1 03 16 aa  ; mov x1, x22
+04 fc ff 97  ; bl emit_span
+1f 00 00 f1  ; cmp x0, #0
+81 0b 00 54  ; b.ne rfail
+59 00 00 14  ; b rsuccess
+73 16 00 91  ; rflat_encoded: add x19, x19, #5
+94 16 00 d1  ; sub x20, x20, #5
+a0 84 80 d2  ; mov x0, #1061
+01 01 80 d2  ; mov x1, #8
+f4 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 0a 00 54  ; b.ne rfail
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+ef fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+e1 09 00 54  ; b.ne rfail
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+71 ff ff 97  ; bl emit_decoded_span
+1f 00 00 f1  ; cmp x0, #0
+41 09 00 54  ; b.ne rfail
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+e5 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 08 00 54  ; b.ne rfail
+42 00 00 14  ; b rsuccess
+73 16 00 91  ; rnamespaced: add x19, x19, #5
+94 16 00 d1  ; sub x20, x20, #5
+f5 03 13 aa  ; mov x21, x19
+f6 03 14 aa  ; mov x22, x20
+df 0a 00 f1  ; rscan: cmp x22, #2
+c3 07 00 54  ; b.lo rfail
+a3 02 40 39  ; ldrb w3, [x21]
+7f b4 00 71  ; cmp w3, #45
+81 00 00 54  ; b.ne rscan_next
+a3 06 40 39  ; ldrb w3, [x21, #1]
+7f b4 00 71  ; cmp w3, #45
+80 00 00 54  ; b.eq rfound_delim
+b5 06 00 91  ; rscan_next: add x21, x21, #1
+d6 06 00 d1  ; sub x22, x22, #1
+f6 ff ff 17  ; b rscan
+a3 02 13 cb  ; rfound_delim: sub x3, x21, x19
+63 06 00 b4  ; cbz x3, rfail
+a4 0a 00 91  ; add x4, x21, #2
+e4 13 00 f9  ; str x4, [sp, #32]
+60 02 14 8b  ; add x0, x19, x20
+00 00 04 cb  ; sub x0, x0, x4
+c0 05 00 b4  ; cbz x0, rfail
+e0 17 00 f9  ; str x0, [sp, #40]
+e3 1b 00 f9  ; str x3, [sp, #48]
+40 ba 80 d2  ; mov x0, #1490
+a1 01 80 d2  ; mov x1, #13
+c7 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+e1 04 00 54  ; b.ne rfail
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+c2 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 04 00 54  ; b.ne rfail
+e0 03 13 aa  ; mov x0, x19
+e1 1b 40 f9  ; ldr x1, [sp, #48]
+44 ff ff 97  ; bl emit_decoded_span
+1f 00 00 f1  ; cmp x0, #0
+a1 03 00 54  ; b.ne rfail
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+b8 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 03 00 54  ; b.ne rfail
+a0 84 80 d2  ; mov x0, #1061
+01 01 80 d2  ; mov x1, #8
+b3 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 02 00 54  ; b.ne rfail
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+ae fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+c1 01 00 54  ; b.ne rfail
+e0 13 40 f9  ; ldr x0, [sp, #32]
+e1 17 40 f9  ; ldr x1, [sp, #40]
+30 ff ff 97  ; bl emit_decoded_span
+1f 00 00 f1  ; cmp x0, #0
+21 01 00 54  ; b.ne rfail
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+a4 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 00 00 54  ; b.ne rfail
+01 00 00 14  ; b rsuccess
+00 00 80 d2  ; rsuccess: mov x0, #0
+02 00 00 14  ; b rrestore
+20 00 80 d2  ; rfail: mov x0, #1
+f5 5b 41 a9  ; rrestore: ldp x21, x22, [sp, #16]
+f3 53 c4 a8  ; ldp x19, x20, [sp], #64
+91 fe ff 17  ; b response_name_return
+
+
+; emit_uint at 0x1388
+f3 53 be a9  ; emit_uint: stp x19, x20, [sp, #-32]!
+fe 0b 00 f9  ; str x30, [sp, #16]
+f3 03 00 aa  ; mov x19, x0
+7f 92 01 f1  ; cmp x19, #100
+c2 03 00 54  ; b.hs uint_fail
+7f 2a 00 f1  ; cmp x19, #10
+42 01 00 54  ; b.hs uint_two_digits
+63 c2 00 11  ; add w3, w19, #48
+e3 63 00 39  ; strb w3, [sp, #24]
+20 00 80 d2  ; mov x0, #1
+e1 63 00 91  ; add x1, sp, #24
+22 00 80 d2  ; mov x2, #1
+2b fb ff 97  ; bl send_chunk
+1f 00 00 f1  ; cmp x0, #0
+81 02 00 54  ; b.ne uint_fail
+11 00 00 14  ; b uint_success
+14 00 80 d2  ; uint_two_digits: mov x20, #0
+7f 2a 00 f1  ; uint_loop: cmp x19, #10
+83 00 00 54  ; b.lo uint_emit_two
+73 2a 00 d1  ; sub x19, x19, #10
+94 06 00 91  ; add x20, x20, #1
+fc ff ff 17  ; b uint_loop
+83 c2 00 11  ; uint_emit_two: add w3, w20, #48
+e3 63 00 39  ; strb w3, [sp, #24]
+63 c2 00 11  ; add w3, w19, #48
+e3 67 00 39  ; strb w3, [sp, #25]
+20 00 80 d2  ; mov x0, #1
+e1 63 00 91  ; add x1, sp, #24
+42 00 80 d2  ; mov x2, #2
+1a fb ff 97  ; bl send_chunk
+1f 00 00 f1  ; cmp x0, #0
+61 00 00 54  ; b.ne uint_fail
+00 00 80 d2  ; uint_success: mov x0, #0
+02 00 00 14  ; b uint_restore
+20 00 80 d2  ; uint_fail: mov x0, #1
+fe 0b 40 f9  ; uint_restore: ldr x30, [sp, #16]
+f3 53 c2 a8  ; ldp x19, x20, [sp], #32
+c0 03 5f d6  ; ret
+
+; response_tools_setup at 0x1420
+a9 02 13 cb  ; response_tools_setup: sub x9, x21, x19
+96 02 09 cb  ; sub x22, x20, x9
+f9 03 15 aa  ; mov x25, x21
+fa 03 16 aa  ; mov x26, x22
+3d 00 80 d2  ; mov x29, #1
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+e2 03 1d aa  ; mov x2, x29
+d8 fb ff 97  ; bl json_array_next
+1f 00 00 f1  ; cmp x0, #0
+4b ce ff 54  ; b.lt response_message
+13 00 80 d2  ; mov x19, #0
+
+; response_process_tool at 0x1450
+fd 03 00 aa  ; response_process_tool: mov x29, x0
+35 03 1d 8b  ; add x21, x25, x29
+41 03 1d cb  ; sub x1, x26, x29
+e0 03 15 aa  ; mov x0, x21
+e6 fb ff 97  ; bl json_value_end
+20 90 ff b4  ; cbz x0, failed
+f6 03 00 aa  ; mov x22, x0
+bd 03 16 8b  ; add x29, x29, x22
+
+; response_emit_tool_prefix at 0x1470
+c0 6f 80 d2  ; response_emit_tool_prefix: mov x0, #894
+21 04 80 d2  ; mov x1, #33
+5e fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 8f ff 54  ; b.ne failed
+40 bc 80 d2  ; mov x0, #1506
+21 07 80 d2  ; mov x1, #57
+59 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 8e ff 54  ; b.ne failed
+e0 03 13 aa  ; mov x0, x19
+bb ff ff 97  ; bl emit_uint
+1f 00 00 f1  ; cmp x0, #0
+21 8e ff 54  ; b.ne failed
+80 c3 80 d2  ; mov x0, #1564
+21 05 80 d2  ; mov x1, #41
+50 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 8d ff 54  ; b.ne failed
+e0 03 13 aa  ; mov x0, x19
+b2 ff ff 97  ; bl emit_uint
+1f 00 00 f1  ; cmp x0, #0
+01 8d ff 54  ; b.ne failed
+c0 c8 80 d2  ; mov x0, #1606
+21 04 80 d2  ; mov x1, #33
+47 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 8c ff 54  ; b.ne failed
+e0 03 15 aa  ; mov x0, x21
+e1 03 16 aa  ; mov x1, x22
+42 40 80 d2  ; mov x2, #514
+43 00 80 d2  ; mov x3, #2
+4c fb ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+8b 8b ff 54  ; b.lt failed
+1f 00 16 eb  ; cmp x0, x22
+42 8b ff 54  ; b.hs failed
+e2 03 00 aa  ; mov x2, x0
+b7 02 02 8b  ; add x23, x21, x2
+c1 02 02 cb  ; sub x1, x22, x2
+e0 03 17 aa  ; mov x0, x23
+b9 fb ff 97  ; bl json_value_end
+80 8a ff b4  ; cbz x0, failed
+f8 03 00 aa  ; mov x24, x0
+e0 03 17 aa  ; mov x0, x23
+e1 03 18 aa  ; mov x1, x24
+3a fb ff 97  ; bl emit_span
+1f 00 00 f1  ; cmp x0, #0
+c1 89 ff 54  ; b.ne failed
+17 fe ff 17  ; b 0xd90
+
+; response_tool_next at 0x1538
+73 06 00 91  ; response_tool_next: add x19, x19, #1
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+e2 03 1d aa  ; mov x2, x29
+96 fb ff 97  ; bl json_array_next
+1f 00 00 f1  ; cmp x0, #0
+0a f8 ff 54  ; b.ge response_process_tool
+3d fe ff 17  ; b response_finish
+
+; stream_main at 0x1558
+00 02 a0 d2  ; stream_main: mov x0, #1048576
+95 fa ff 97  ; host_mem_alloc
+1f 00 00 f1  ; cmp x0, #0
+2b 20 00 54  ; b.lt stream_fail
+f3 03 00 aa  ; mov x19, x0
+00 02 a0 d2  ; mov x0, #1048576
+90 fa ff 97  ; host_mem_alloc
+1f 00 00 f1  ; cmp x0, #0
+8b 1f 00 54  ; b.lt stream_fail
+f6 03 00 aa  ; mov x22, x0
+14 00 80 d2  ; mov x20, #0
+15 00 80 d2  ; mov x21, #0
+17 00 80 d2  ; mov x23, #0
+18 00 80 d2  ; mov x24, #0
+a0 40 80 d2  ; mov x0, #517
+a1 11 80 d2  ; mov x1, #141
+16 fb ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 1e 00 54  ; b.ne stream_fail
+00 00 80 d2  ; stream_read: mov x0, #0
+c1 02 17 8b  ; add x1, x22, x23
+22 00 80 d2  ; mov x2, #1
+8c fa ff 97  ; host_read
+1f 00 00 f1  ; cmp x0, #0
+8d 1d 00 54  ; b.le stream_fail
+c3 6a 77 38  ; ldrb w3, [x22, x23]
+7f 28 00 71  ; cmp w3, #10
+c0 00 00 54  ; b.eq line_ready
+f7 06 00 91  ; add x23, x23, #1
+f7 3e 40 92  ; and x23, x23, #0xFFFF
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+f3 ff ff 17  ; b stream_read
+c3 02 40 39  ; line_ready: ldrb w3, [x22]
+7f 10 01 71  ; cmp w3, #68
+80 00 00 54  ; b.eq line_data
+7f 14 01 71  ; cmp w3, #69
+20 01 00 54  ; b.eq line_done
+de 00 00 14  ; b stream_fail
+da 06 00 91  ; line_data: add x26, x22, #1
+fb 06 00 d1  ; sub x27, x23, #1
+09 00 00 14  ; b process_chunk
+1f 00 00 f1  ; cmp x0, #0
+21 1b 00 54  ; b.ne stream_fail
+17 00 80 d2  ; mov x23, #0
+e6 ff ff 17  ; b stream_read
+9c 00 00 94  ; line_done: bl finalize_text
+1f 00 00 f1  ; cmp x0, #0
+81 1a 00 54  ; b.ne stream_fail
+d5 00 00 14  ; b stream_ok
+
+; process_chunk at 0x1620
+ff 83 01 d1  ; process_chunk: sub sp, sp, #96
+1f 20 03 d5  ; nop
+fa 03 00 f9  ; str x26, [sp]
+fb 07 00 f9  ; str x27, [sp, #8]
+e0 03 40 f9  ; ldr x0, [sp]
+e1 07 40 f9  ; ldr x1, [sp, #8]
+e2 3c 80 d2  ; mov x2, #487
+e3 00 80 d2  ; mov x3, #7
+f8 fa ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+6b 0e 00 54  ; b.lt pc_done
+e1 07 40 f9  ; ldr x1, [sp, #8]
+1f 00 01 eb  ; cmp x0, x1
+42 0e 00 54  ; b.hs pc_fail
+e2 03 40 f9  ; ldr x2, [sp]
+42 00 00 8b  ; add x2, x2, x0
+21 00 00 cb  ; sub x1, x1, x0
+e2 0b 00 f9  ; str x2, [sp, #16]
+e0 03 02 aa  ; mov x0, x2
+63 fb ff 97  ; bl json_value_end
+60 0d 00 b4  ; cbz x0, pc_fail
+e0 0f 00 f9  ; str x0, [sp, #24]
+e0 0b 40 f9  ; ldr x0, [sp, #16]
+e1 0f 40 f9  ; ldr x1, [sp, #24]
+22 00 80 d2  ; mov x2, #1
+47 fb ff 97  ; bl json_array_next
+1f 00 00 f1  ; cmp x0, #0
+4b 0c 00 54  ; b.lt pc_done
+e2 0b 40 f9  ; ldr x2, [sp, #16]
+42 00 00 8b  ; add x2, x2, x0
+e1 0f 40 f9  ; ldr x1, [sp, #24]
+21 00 00 cb  ; sub x1, x1, x0
+e2 13 00 f9  ; str x2, [sp, #32]
+e0 03 02 aa  ; mov x0, x2
+54 fb ff 97  ; bl json_value_end
+80 0b 00 b4  ; cbz x0, pc_fail
+e0 17 00 f9  ; str x0, [sp, #40]
+e0 13 40 f9  ; ldr x0, [sp, #32]
+e1 17 40 f9  ; ldr x1, [sp, #40]
+02 cd 80 d2  ; mov x2, #1640
+a3 00 80 d2  ; mov x3, #5
+d7 fa ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+4b 0a 00 54  ; b.lt pc_done
+e1 17 40 f9  ; ldr x1, [sp, #40]
+1f 00 01 eb  ; cmp x0, x1
+22 0a 00 54  ; b.hs pc_fail
+e2 13 40 f9  ; ldr x2, [sp, #32]
+42 00 00 8b  ; add x2, x2, x0
+21 00 00 cb  ; sub x1, x1, x0
+e2 1b 00 f9  ; str x2, [sp, #48]
+e0 03 02 aa  ; mov x0, x2
+42 fb ff 97  ; bl json_value_end
+40 09 00 b4  ; cbz x0, pc_fail
+e0 1f 00 f9  ; str x0, [sp, #56]
+e0 1b 40 f9  ; ldr x0, [sp, #48]
+e1 1f 40 f9  ; ldr x1, [sp, #56]
+62 01 80 d2  ; mov x2, #11
+e3 00 80 d2  ; mov x3, #7
+c5 fa ff 97  ; bl get_member
+1f 00 00 f1  ; cmp x0, #0
+0b 08 00 54  ; b.lt pc_done
+e1 1f 40 f9  ; ldr x1, [sp, #56]
+1f 00 01 eb  ; cmp x0, x1
+e2 07 00 54  ; b.hs pc_fail
+e2 1b 40 f9  ; ldr x2, [sp, #48]
+42 00 00 8b  ; add x2, x2, x0
+21 00 00 cb  ; sub x1, x1, x0
+e2 23 00 f9  ; str x2, [sp, #64]
+e0 03 02 aa  ; mov x0, x2
+30 fb ff 97  ; bl json_value_end
+00 07 00 b4  ; cbz x0, pc_fail
+e0 27 00 f9  ; str x0, [sp, #72]
+1f 08 00 f1  ; cmp x0, #2
+a3 06 00 54  ; b.lo pc_fail
+e2 23 40 f9  ; ldr x2, [sp, #64]
+43 00 40 39  ; ldrb w3, [x2]
+7f 88 00 71  ; cmp w3, #34
+21 06 00 54  ; b.ne pc_fail
+e1 27 40 f9  ; ldr x1, [sp, #72]
+21 08 00 d1  ; sub x1, x1, #2
+81 05 00 b4  ; cbz x1, pc_done
+83 02 01 8b  ; add x3, x20, x1
+84 00 a0 d2  ; mov x4, #262144
+7f 00 04 eb  ; cmp x3, x4
+48 05 00 54  ; b.hi pc_fail
+42 04 00 91  ; add x2, x2, #1
+03 00 80 d2  ; mov x3, #0
+7f 00 01 eb  ; copy_loop: cmp x3, x1
+02 01 00 54  ; b.hs copy_done
+45 68 63 38  ; ldrb w5, [x2, x3]
+86 02 03 8b  ; add x6, x20, x3
+c6 44 40 92  ; and x6, x6, #0x3FFFF
+66 02 06 8b  ; add x6, x19, x6
+c5 00 00 39  ; strb w5, [x6]
+63 04 00 91  ; add x3, x3, #1
+f8 ff ff 17  ; b copy_loop
+94 02 01 8b  ; copy_done: add x20, x20, x1
+98 01 00 b5  ; cbnz x24, text_open
+80 ce 80 d2  ; mov x0, #1652
+c1 17 80 d2  ; mov x1, #190
+8f fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 03 00 54  ; b.ne pc_fail
+60 e6 80 d2  ; mov x0, #1843
+e1 17 80 d2  ; mov x1, #191
+8a fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 02 00 54  ; b.ne pc_fail
+38 00 80 d2  ; mov x24, #1
+60 fe 80 d2  ; text_open: mov x0, #2035
+41 11 80 d2  ; mov x1, #138
+84 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 01 00 54  ; b.ne pc_fail
+e0 23 40 f9  ; ldr x0, [sp, #64]
+e1 27 40 f9  ; ldr x1, [sp, #72]
+87 fa ff 97  ; bl emit_span
+1f 00 00 f1  ; cmp x0, #0
+01 01 00 54  ; b.ne pc_fail
+c0 0f 81 d2  ; mov x0, #2174
+61 00 80 d2  ; mov x1, #3
+7a fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 00 00 54  ; b.ne pc_fail
+00 00 80 d2  ; pc_done: mov x0, #0
+02 00 00 14  ; b pc_restore
+20 00 80 d2  ; pc_fail: mov x0, #1
+1f 20 03 d5  ; pc_restore: nop
+ff 83 01 91  ; add sp, sp, #96
+76 ff ff 17  ; b 0x1600
+
+; emit_quoted_text at 0x182c
+fd 7b bf a9  ; emit_quoted_text: stp x29, x30, [sp, #-16]!
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+6e fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 01 00 54  ; b.ne qt_fail
+e0 03 13 aa  ; mov x0, x19
+e1 03 14 aa  ; mov x1, x20
+71 fa ff 97  ; bl emit_span
+1f 00 00 f1  ; cmp x0, #0
+01 01 00 54  ; b.ne qt_fail
+00 bc 80 d2  ; mov x0, #1504
+21 00 80 d2  ; mov x1, #1
+64 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 00 00 54  ; b.ne qt_fail
+00 00 80 d2  ; mov x0, #0
+02 00 00 14  ; b qt_restore
+20 00 80 d2  ; qt_fail: mov x0, #1
+fd 7b c1 a8  ; qt_restore: ldp x29, x30, [sp], #16
+c0 03 5f d6  ; ret
+
+; finalize_text at 0x1880
+fd 7b bf a9  ; finalize_text: stp x29, x30, [sp, #-16]!
+18 01 00 b5  ; cbnz x24, fin_open
+20 88 80 d2  ; mov x0, #1089
+e1 11 80 d2  ; mov x1, #143
+58 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+21 06 00 54  ; b.ne fin_fail
+00 00 80 d2  ; mov x0, #0
+30 00 00 14  ; b fin_restore
+40 10 81 d2  ; fin_open: mov x0, #2178
+e1 10 80 d2  ; mov x1, #135
+51 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 05 00 54  ; b.ne fin_fail
+dd ff ff 97  ; bl emit_quoted_text
+1f 00 00 f1  ; cmp x0, #0
+e1 04 00 54  ; b.ne fin_fail
+c0 0f 81 d2  ; mov x0, #2174
+61 00 80 d2  ; mov x1, #3
+49 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 04 00 54  ; b.ne fin_fail
+40 21 81 d2  ; mov x0, #2314
+c1 14 80 d2  ; mov x1, #166
+44 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 03 00 54  ; b.ne fin_fail
+d0 ff ff 97  ; bl emit_quoted_text
+1f 00 00 f1  ; cmp x0, #0
+41 03 00 54  ; b.ne fin_fail
+20 36 81 d2  ; mov x0, #2481
+a1 02 80 d2  ; mov x1, #21
+3c fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 02 00 54  ; b.ne fin_fail
+e0 38 81 d2  ; mov x0, #2503
+41 1a 80 d2  ; mov x1, #210
+37 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 02 00 54  ; b.ne fin_fail
+c3 ff ff 97  ; bl emit_quoted_text
+1f 00 00 f1  ; cmp x0, #0
+a1 01 00 54  ; b.ne fin_fail
+40 53 81 d2  ; mov x0, #2714
+e1 02 80 d2  ; mov x1, #23
+2f fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 01 00 54  ; b.ne fin_fail
+20 88 80 d2  ; mov x0, #1089
+e1 11 80 d2  ; mov x1, #143
+2a fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 00 00 54  ; b.ne fin_fail
+00 00 80 d2  ; mov x0, #0
+02 00 00 14  ; b fin_restore
+20 00 80 d2  ; fin_fail: mov x0, #1
+fd 7b c1 a8  ; fin_restore: ldp x29, x30, [sp], #16
+c0 03 5f d6  ; ret
+
+; stream_fail at 0x1968
+20 00 80 d2  ; stream_fail: mov x0, #1
+a1 f9 ff 97  ; host_exit
+00 00 80 d2  ; stream_ok: mov x0, #0
+9f f9 ff 97  ; host_exit
