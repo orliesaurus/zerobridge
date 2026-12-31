@@ -7,7 +7,7 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 ZERO = Path(os.environ.get('ZERO_SOURCE', Path.home() / 'p/zerolang'))
 
-def convert(message, expected_exit=0, include_usage=False):
+def convert_events(message, expected_exit=0, include_usage=False):
     response = {'choices': [{'message': message}]}
     if include_usage:
         response['usage'] = {'prompt_tokens': 12, 'completion_tokens': 5, 'total_tokens': 17}
@@ -38,11 +38,18 @@ def convert(message, expected_exit=0, include_usage=False):
             event = json.loads(lines[1].removeprefix('data: '))
             assert lines[0] == 'event: ' + event['type'], lines
             events.append(event)
-    assert [event['type'] for event in events] == ['response.created', 'response.output_item.done', 'response.completed']
     if include_usage:
         assert events[-1]['response']['usage'] == {'input_tokens': 12, 'output_tokens': 5, 'total_tokens': 17}
     else:
         assert 'usage' not in events[-1]['response']
+    return events
+
+
+def convert(message, expected_exit=0, include_usage=False):
+    events = convert_events(message, expected_exit, include_usage)
+    if expected_exit:
+        return None
+    assert [event['type'] for event in events] == ['response.created', 'response.output_item.done', 'response.completed']
     return events[1]['item']
 
 item = convert({'role': 'assistant', 'content': 'Hello, "world"! 😀'}, include_usage=True)
@@ -63,6 +70,14 @@ assert item['name'] == 'c-d' and item['namespace'] == 'a.b', item
 for bad_name in ['zbn--bad', 'zbf--bad-zz', 'zbn----name']:
     convert({'role': 'assistant', 'content': None, 'tool_calls': [{'id': 'call_1', 'type': 'function',
             'function': {'name': bad_name, 'arguments': '{}'}}]}, expected_exit=99)
-call = {'id': 'call_1', 'type': 'function', 'function': {'name': 'ping', 'arguments': '{}'}}
-convert({'role': 'assistant', 'content': None, 'tool_calls': [call, call]}, expected_exit=99)
-print('Chat response conversion: message, mapped function call, malformed mapping, and multiple-call rejection passed')
+call_1 = {'id': 'call_1', 'type': 'function', 'function': {'name': 'exec_command', 'arguments': '{}'}}
+call_2 = {'id': 'call_2', 'type': 'function',
+          'function': {'name': 'zbn--goals--get_goal', 'arguments': '{"x":1}'}}
+events = convert_events({'role': 'assistant', 'content': None, 'tool_calls': [call_1, call_2]})
+assert [event['type'] for event in events] == [
+    'response.created', 'response.output_item.done', 'response.output_item.done', 'response.completed']
+assert events[1]['output_index'] == 0 and events[2]['output_index'] == 1
+assert events[1]['item']['call_id'] == 'call_1' and events[1]['item']['name'] == 'exec_command'
+assert events[2]['item']['call_id'] == 'call_2' and events[2]['item']['name'] == 'get_goal'
+assert events[2]['item']['namespace'] == 'goals'
+print('Chat response conversion: message, mapped calls, multiple calls, and malformed mapping passed')

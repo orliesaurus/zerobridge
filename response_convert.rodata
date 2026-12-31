@@ -71,3 +71,6 @@ data: {"type":"response.completed","response":{"id":"resp_0","object":"response"
 
 ,"namespace":
 "
+data: {"type":"response.output_item.done","output_index":
+,"item":{"type":"function_call","id":"fc_
+","status":"completed","call_id":

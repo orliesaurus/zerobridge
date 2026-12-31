@@ -51,7 +51,7 @@ for messages in cases:
     expected = [{"role": msg["role"], "content": [{"type": "text", "text": p["text"]}
                                                   for p in msg["content"]]} for msg in messages]
     assert translated["model"] == "DeepSeek-V4.1-Flash-1214"
-    assert translated["parallel_tool_calls"] is False
+    assert translated["parallel_tool_calls"] is True
     assert translated["messages"] == expected, (translated, expected)
 
 tools = [
@@ -130,11 +130,35 @@ result = convert({"input": replay_history})
 assert result["exit"] == 0, result
 translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
 assert translated["messages"][1:] == [
-    {"role": "assistant", "content": None, "tool_calls": [{"id": "c1", "type": "function",
-      "function": {"name": "zbf--exec-2ecommand", "arguments": "{}"}}]},
-    {"role": "assistant", "content": None, "tool_calls": [{"id": "c2", "type": "function",
-      "function": {"name": "zbn--a-2eb--c-2dd", "arguments": "{}"}}]},
+    {"role": "assistant", "content": None, "tool_calls": [
+        {"id": "c1", "type": "function",
+         "function": {"name": "zbf--exec-2ecommand", "arguments": "{}"}},
+        {"id": "c2", "type": "function",
+         "function": {"name": "zbn--a-2eb--c-2dd", "arguments": "{}"}},
+    ]},
     {"role": "tool", "tool_call_id": "c2", "content": "done"},
+], translated
+
+parallel_history = [
+    message("user", "Use tools"),
+    {"type": "function_call", "call_id": "p1", "name": "ping", "arguments": "{}"},
+    {"type": "function_call", "call_id": "p2", "name": "get_goal", "namespace": "goals",
+     "arguments": "{}"},
+    {"type": "function_call_output", "call_id": "p1", "output": "one"},
+    {"type": "function_call_output", "call_id": "p2", "output": "two"},
+]
+result = convert({"input": parallel_history})
+assert result["exit"] == 0, result
+translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+assert translated["messages"][1:] == [
+    {"role": "assistant", "content": None, "tool_calls": [
+        {"id": "p1", "type": "function",
+         "function": {"name": "ping", "arguments": "{}"}},
+        {"id": "p2", "type": "function",
+         "function": {"name": "zbn--goals--get_goal", "arguments": "{}"}},
+    ]},
+    {"role": "tool", "tool_call_id": "p1", "content": "one"},
+    {"role": "tool", "tool_call_id": "p2", "content": "two"},
 ], translated
 
 history = [message("user", "Use ping"),

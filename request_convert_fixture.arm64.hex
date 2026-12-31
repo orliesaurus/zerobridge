@@ -419,8 +419,8 @@ e1 03 16 aa  ; mov x1, x22
 fa fe ff 97  ; bl emit_span
 1f 00 00 f1  ; cmp x0, #0
 c1 01 00 54  ; b.ne failed
-e0 3c 80 d2  ; mov x0, #487
-a1 03 80 d2  ; mov x1, #29
+20 4a 80 d2  ; mov x0, #593
+81 03 80 d2  ; mov x1, #28
 ed fe ff 97  ; bl emit_literal
 1f 00 00 f1  ; cmp x0, #0
 21 01 00 54  ; b.ne failed
@@ -450,13 +450,13 @@ e0 03 19 aa  ; mov x0, x25
 20 fe ff b4  ; cbz x0, failed
 fa 03 00 aa  ; mov x26, x0
 f7 02 1a 8b  ; add x23, x23, x26
-d8 00 00 b4  ; cbz x24, no_message_comma
-20 12 80 d2  ; mov x0, #145
-21 00 80 d2  ; mov x1, #1
-cd fe ff 97  ; bl emit_literal
-1f 00 00 f1  ; cmp x0, #0
-21 fd ff 54  ; b.ne failed
-26 01 00 14  ; no_message_comma: b item_dispatch
+2c 01 00 14  ; b item_dispatch
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
 01 01 80 d2  ; mov x1, #8
 c8 fe ff 97  ; bl emit_literal
 1f 00 00 f1  ; cmp x0, #0
@@ -563,7 +563,7 @@ cb ff ff 17  ; b part_loop
 01 f0 ff 54  ; b.ne failed
 38 00 80 d2  ; mov x24, #1
 82 ff ff 17  ; b message_loop
-e0 11 80 d2  ; messages_done: mov x0, #143
+b7 03 00 14  ; messages_done: b state_messages_done
 21 00 80 d2  ; mov x1, #1
 5d fe ff 97  ; bl emit_literal
 1f 00 00 f1  ; cmp x0, #0
@@ -770,9 +770,9 @@ c0 08 00 54  ; b.eq check_call
 1f 58 00 f1  ; cmp x0, #22
 40 09 00 54  ; b.eq check_output
 af fe ff 17  ; b failed
-a0 0b 80 d2  ; item_message: mov x0, #93
+9c 02 00 14  ; item_message: b state_message
 c6 fe ff 17  ; b 0x6cc
-e0 03 19 aa  ; item_call: mov x0, x25
+c8 02 00 14  ; item_call: b state_call
 e1 03 1a aa  ; mov x1, x26
 22 26 80 d2  ; mov x2, #305
 e3 00 80 d2  ; mov x3, #7
@@ -799,13 +799,13 @@ a5 01 80 d2  ; mov x5, #13
 42 ff ff 97  ; bl emit_field
 1f 00 00 f1  ; cmp x0, #0
 41 d2 ff 54  ; b.ne failed
-e0 36 80 d2  ; mov x0, #439
-81 00 80 d2  ; mov x1, #4
-71 fd ff 97  ; bl emit_literal
-1f 00 00 f1  ; cmp x0, #0
-a1 d1 ff 54  ; b.ne failed
-18 00 00 14  ; b item_done
-e0 03 19 aa  ; item_output: mov x0, x25
+95 fe ff 17  ; b message_loop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+1f 20 03 d5  ; nop
+90 02 00 14  ; item_output: b state_output
 e1 03 1a aa  ; mov x1, x26
 22 26 80 d2  ; mov x2, #305
 e3 00 80 d2  ; mov x3, #7
@@ -1458,3 +1458,97 @@ fc fa ff 97  ; bl emit_literal
 20 00 80 d2  ; call_fail: mov x0, #1
 ff 03 01 91  ; call_restore: add sp, sp, #64
 75 fd ff 17  ; b item_call_name_return
+
+; state_message at 0x1620
+1f 0b 00 f1  ; state_message: cmp x24, #2
+20 01 00 54  ; b.eq state_message_close
+1f 07 00 f1  ; cmp x24, #1
+41 02 00 54  ; b.ne state_message_body
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+ee fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+41 81 ff 54  ; b.ne failed
+0c 00 00 14  ; b state_message_body
+e0 36 80 d2  ; state_message_close: mov x0, #439
+81 00 80 d2  ; mov x1, #4
+e8 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 80 ff 54  ; b.ne failed
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+e3 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+e1 7f ff 54  ; b.ne failed
+38 00 80 d2  ; mov x24, #1
+a0 0b 80 d2  ; state_message_body: mov x0, #93
+15 fc ff 17  ; b 0x6cc
+
+; state_output at 0x167c
+1f 0b 00 f1  ; state_output: cmp x24, #2
+20 01 00 54  ; b.eq state_output_close
+1f 07 00 f1  ; cmp x24, #1
+41 02 00 54  ; b.ne state_output_body
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+d7 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+61 7e ff 54  ; b.ne failed
+0c 00 00 14  ; b state_output_body
+e0 36 80 d2  ; state_output_close: mov x0, #439
+81 00 80 d2  ; mov x1, #4
+d1 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+a1 7d ff 54  ; b.ne failed
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+cc fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 7d ff 54  ; b.ne failed
+38 00 80 d2  ; mov x24, #1
+e0 03 19 aa  ; state_output_body: mov x0, x25
+5b fd ff 17  ; b 0xc40
+
+; state_call at 0x16d8
+1f 0b 00 f1  ; state_call: cmp x24, #2
+60 02 00 54  ; b.eq state_call_next
+1f 07 00 f1  ; cmp x24, #1
+c1 00 00 54  ; b.ne state_call_first
+20 12 80 d2  ; mov x0, #145
+21 00 80 d2  ; mov x1, #1
+c0 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+81 7b ff 54  ; b.ne failed
+58 00 80 d2  ; state_call_first: mov x24, #2
+e0 03 19 aa  ; mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+22 26 80 d2  ; mov x2, #305
+e3 00 80 d2  ; mov x3, #7
+44 29 80 d2  ; mov x4, #330
+e5 06 80 d2  ; mov x5, #55
+82 fc ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+41 7a ff 54  ; b.ne failed
+2e fd ff 17  ; b 0xbdc
+e0 03 19 aa  ; state_call_next: mov x0, x25
+e1 03 1a aa  ; mov x1, x26
+22 26 80 d2  ; mov x2, #305
+e3 00 80 d2  ; mov x3, #7
+e4 48 80 d2  ; mov x4, #583
+25 01 80 d2  ; mov x5, #9
+78 fc ff 97  ; bl emit_field
+1f 00 00 f1  ; cmp x0, #0
+01 79 ff 54  ; b.ne failed
+24 fd ff 17  ; b 0xbdc
+
+; state_messages_done at 0x1750
+1f 0b 00 f1  ; state_messages_done: cmp x24, #2
+e1 00 00 54  ; b.ne state_messages_done_emit
+e0 36 80 d2  ; mov x0, #439
+81 00 80 d2  ; mov x1, #4
+a4 fa ff 97  ; bl emit_literal
+1f 00 00 f1  ; cmp x0, #0
+01 78 ff 54  ; b.ne failed
+38 00 80 d2  ; mov x24, #1
+e0 11 80 d2  ; state_messages_done_emit: mov x0, #143
+41 fc ff 17  ; b 0x878
