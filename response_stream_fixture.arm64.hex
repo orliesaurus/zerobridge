@@ -1507,22 +1507,22 @@ e1 17 40 f9  ; ldr x1, [sp, #40]
 e2 13 40 f9  ; ldr x2, [sp, #32]
 42 00 00 8b  ; add x2, x2, x0
 21 00 00 cb  ; sub x1, x1, x0
-e2 1b 00 f9  ; str x2, [sp, #48]
+f9 03 02 aa  ; mov x25, x2
 e0 03 02 aa  ; mov x0, x2
 42 fb ff 97  ; bl json_value_end
 40 09 00 b4  ; cbz x0, pc_fail
-e0 1f 00 f9  ; str x0, [sp, #56]
-e0 1b 40 f9  ; ldr x0, [sp, #48]
-e1 1f 40 f9  ; ldr x1, [sp, #56]
+f8 03 00 aa  ; mov x28, x0
+e0 03 19 aa  ; mov x0, x25
+e1 03 1c aa  ; mov x1, x28
 62 01 80 d2  ; mov x2, #11
 e3 00 80 d2  ; mov x3, #7
 c5 fa ff 97  ; bl get_member
 1f 00 00 f1  ; cmp x0, #0
 0b 08 00 54  ; b.lt pc_done
-e1 1f 40 f9  ; ldr x1, [sp, #56]
+e1 03 1c aa  ; mov x1, x28
 1f 00 01 eb  ; cmp x0, x1
 e2 07 00 54  ; b.hs pc_fail
-e2 1b 40 f9  ; ldr x2, [sp, #48]
+e2 03 19 aa  ; mov x2, x25
 42 00 00 8b  ; add x2, x2, x0
 21 00 00 cb  ; sub x1, x1, x0
 e2 23 00 f9  ; str x2, [sp, #64]
