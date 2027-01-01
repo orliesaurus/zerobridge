@@ -84,6 +84,7 @@ if [ ! -f "$profile_file" ]; then
   exit 1
 fi
 cp "$profile_file" "$codex_home/deepseek.config.toml"
+printf '%s\n' 'web_search = "disabled"' > "$codex_home/config.toml"
 
 catalog_file=${ZEROBRIDGE_MODEL_CATALOG:-"$script_dir/model-catalog.json"}
 if [ ! -f "$catalog_file" ]; then
@@ -94,8 +95,7 @@ catalog_path=$(/usr/bin/python3 -c 'import json, sys; print(json.dumps(sys.argv[
 CODEX_HOME="$codex_home" codex --profile deepseek \
   -c "model_catalog_json=$catalog_path" \
   -c "model_providers.spark1.base_url=\"http://127.0.0.1:$port/v1\"" \
-  -c 'model_providers.spark1.supports_websockets=false' \
-  -c 'web_search="disabled"' "$@" &
+  -c 'model_providers.spark1.supports_websockets=false' "$@" <&0 &
 codex_pid=$!
 codex_status=0
 wait "$codex_pid" || codex_status=$?
