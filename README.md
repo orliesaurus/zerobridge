@@ -2,7 +2,7 @@
         🌉 ZeroBridge
     </h1>
     <p align="center">
-        <p align="center">Codex Responses API bridge for spark1 Chat Completions
+        <p align="center">Codex Responses API bridge for OpenAI-compatible Chat Completions endpoints
         </p>
         <p align="center">Small, self-hosted, verified ZeroLang protocol converters with a Python standard-library transport.</p>
         <p align="center">
@@ -24,11 +24,11 @@
 
 ## What is ZeroBridge
 
-ZeroBridge lets Codex use spark1's Chat Completions endpoint through its Responses API:
+ZeroBridge lets Codex use an OpenAI-compatible Chat Completions endpoint through its Responses API:
 
 1. Codex sends a streaming Responses request to a per-session loopback bridge.
-2. A ZeroLang converter translates it to Chat Completions, and the bridge sends it to spark1.
-3. ZeroLang response converters translate streamed Chat Completions events (or a buffered JSON response) back into Responses SSE events, including text deltas, tool-call deltas, completed items, and usage. Tool results follow the same path back to spark1.
+2. A ZeroLang converter translates it to Chat Completions, and the bridge sends it to the configured upstream endpoint.
+3. ZeroLang response converters translate streamed Chat Completions events (or a buffered JSON response) back into Responses SSE events, including text deltas, tool-call deltas, completed items, and usage. Tool results follow the same path back to the endpoint.
 
 The three packed native converters total about 339 KiB. Python's standard library handles HTTP connections and process lifecycle; no additional Python packages are required.
 
@@ -93,7 +93,7 @@ The three packed native converters total about 339 KiB. Python's standard librar
 
 ## Use it
 
-You need an Apple Silicon Mac, the Codex CLI, the existing `deepseek` profile, and a Tailscale connection to spark1 (or an explicit upstream URL; see [Configuration](#configuration)).
+You need an Apple Silicon Mac, the Codex CLI, the existing `deepseek` profile, and network access to an OpenAI-compatible Chat Completions endpoint (the default is spark1, or set an explicit upstream URL; see [Configuration](#configuration)).
 
 Add this alias to `~/.bashrc`:
 
@@ -140,7 +140,7 @@ You can also run `sh /Users/orlie/Projects/origami/codex-deepseek.sh` directly w
 
 1. `--upstream` when running `zerobridge/transport.py` directly
 2. `ZEROBRIDGE_UPSTREAM` in the environment (inherited by `codex-deepseek.sh`)
-3. the default `http://spark1.tailda45c.ts.net:8888/v1`
+3. the default endpoint `http://spark1.tailda45c.ts.net:8888/v1`
 
 Invalid upstream URLs (wrong scheme, credentials, query, or fragment) are rejected before Codex starts.
 
@@ -208,6 +208,6 @@ python3 zerobridge/test_launcher.py
 python3 zerobridge/test_config.py
 ```
 
-`python3 zerobridge/test_codex_live.py` additionally runs a harmless shell tool call against spark1.
+`python3 zerobridge/test_codex_live.py` additionally runs a harmless shell tool call against the default spark1 endpoint.
 
 Request and response conversion runs in verified, packed ZeroLang AArch64 programs. To rebuild them on Apple Silicon, run `./zerobridge/build.sh` from the parent directory. It uses Node and the ZeroLang checkout at `$HOME/p/zerolang` (override with `ZERO_SOURCE`).
