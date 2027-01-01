@@ -93,7 +93,23 @@ The three packed native converters total about 339 KiB. Python's standard librar
 
 ## Use it
 
-You need an Apple Silicon Mac, the Codex CLI, the existing `deepseek` profile, and network access to an OpenAI-compatible Chat Completions endpoint (the default is spark1, or set an explicit upstream URL; see [Configuration](#configuration)).
+### Requirements
+
+**To run the bridge and launcher:**
+
+- Apple Silicon Mac (the checked-in converters are packed for `darwin-aarch64`)
+- Python 3 standard library
+- Codex CLI
+- The existing `deepseek` profile at `$CODEX_HOME/deepseek.config.toml` (default `~/.codex/deepseek.config.toml`)
+- Network access to an OpenAI-compatible Chat Completions endpoint (default spark1, or an explicit upstream URL; see [Configuration](#configuration))
+
+**To rebuild converters or run the converter-level tests:**
+
+- Node.js
+- A ZeroLang checkout at `$HOME/p/zerolang` (override with `ZERO_SOURCE`)
+- The ZeroLang CLI sources used by `build.sh` and tests (`src/cli.ts`); a standalone `zero` binary on `PATH` is not required
+
+Prebuilt converter binaries are committed, so end users do not need Node.js or ZeroLang unless they are rebuilding the converters or running the converter tests.
 
 Add this alias to `~/.bashrc`, replacing `/path/to/zerobridge` with the repository root:
 
@@ -210,4 +226,6 @@ python3 zerobridge/test_config.py
 
 `python3 zerobridge/test_codex_live.py` additionally runs a harmless shell tool call against the default spark1 endpoint.
 
-Request and response conversion runs in verified, packed ZeroLang AArch64 programs. To rebuild them on Apple Silicon, run `./zerobridge/build.sh` from the parent directory. It uses Node and the ZeroLang checkout at `$HOME/p/zerolang` (override with `ZERO_SOURCE`).
+### ZeroLang converters
+
+Request and response conversion runs in verified, packed ZeroLang AArch64 programs. The source fixtures and `.rodata` files are in this repository; `./zerobridge/build.sh` verifies and packs them into `request-convert`, `response-convert`, and `response-stream-convert` using Node and the ZeroLang checkout at `$HOME/p/zerolang` (override with `ZERO_SOURCE`). ZeroLang code is authored directly as machine-code bytes; see [AGENTS.md](AGENTS.md) and the ZeroLang project at `$HOME/p/zerolang` before editing converters. Contributors changing converters should also run `xplat-verify` and `lint-offsets` as described in [AGENTS.md](AGENTS.md).
