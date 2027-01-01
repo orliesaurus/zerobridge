@@ -95,10 +95,10 @@ The three packed native converters total about 339 KiB. Python's standard librar
 
 You need an Apple Silicon Mac, the Codex CLI, the existing `deepseek` profile, and network access to an OpenAI-compatible Chat Completions endpoint (the default is spark1, or set an explicit upstream URL; see [Configuration](#configuration)).
 
-Add this alias to `~/.bashrc`:
+Add this alias to `~/.bashrc`, replacing `/path/to/origami` with the directory containing the `zerobridge/` checkout and `codex-deepseek.sh`:
 
 ```sh
-alias codex-deepseek='sh /Users/orlie/Projects/origami/codex-deepseek.sh'
+alias codex-deepseek='sh /path/to/origami/codex-deepseek.sh'
 ```
 
 Reload your shell configuration with `source ~/.bashrc`.
@@ -130,7 +130,7 @@ Reload your shell configuration with `source ~/.bashrc`.
 </tbody>
 </table>
 
-You can also run `sh /Users/orlie/Projects/origami/codex-deepseek.sh` directly without the alias. Each launcher invocation binds its own loopback-only bridge on an OS-assigned port, reports the bound port through a readiness file, passes that port to Codex's provider override, and stops its own bridge and converters when Codex exits. Multiple sessions can run at the same time without sharing ports or processes. The bearer token from the profile is forwarded. The launcher copies the existing `deepseek` profile (`$CODEX_HOME/deepseek.config.toml` or `~/.codex/deepseek.config.toml`) into an isolated temporary `CODEX_HOME` so global MCP/plugin tools and hooks do not leak into the bridge session, and disables Codex `web_search` because the bridge supports text and function tools only. Your global Codex configuration is not modified.
+You can also run `sh /path/to/origami/codex-deepseek.sh` directly without the alias. Each launcher invocation binds its own loopback-only bridge on an OS-assigned port, reports the bound port through a readiness file, passes that port to Codex's provider override, and stops its own bridge and converters when Codex exits. Multiple sessions can run at the same time without sharing ports or processes. The bearer token from the profile is forwarded. The launcher copies the existing `deepseek` profile (`$CODEX_HOME/deepseek.config.toml` or `~/.codex/deepseek.config.toml`) into an isolated temporary `CODEX_HOME` so global MCP/plugin tools and hooks do not leak into the bridge session, and disables Codex `web_search` because the bridge supports text and function tools only. Your global Codex configuration is not modified.
 
 ---
 
