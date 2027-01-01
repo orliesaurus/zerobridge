@@ -8,6 +8,7 @@ import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import http.client
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -616,15 +617,29 @@ class BridgeHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=18998)
-    parser.add_argument('--upstream', default='http://spark1.tailda45c.ts.net:8888/v1')
+    parser.add_argument('--port-file', default=None,
+                        help='write the bound port to this path after binding')
+    parser.add_argument('--upstream',
+                        default=os.environ.get('ZEROBRIDGE_UPSTREAM',
+                                               'http://spark1.tailda45c.ts.net:8888/v1'))
     args = parser.parse_args()
     url = urlsplit(args.upstream)
     if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password or url.query or url.fragment:
         parser.error('upstream must be an http(s) base URL without credentials, query, or fragment')
-    for executable in ('request-convert', 'response-convert'):
+    for executable in ('request-convert', 'response-convert', 'response-stream-convert'):
         if not (HERE / executable).is_file():
             parser.error(f'{executable} is missing; pack the ZeroLang converters first')
     server = BridgeServer(('127.0.0.1', args.port), url)
+    if args.port_file:
+        try:
+            with open(args.port_file, 'w', encoding='ascii') as handle:
+                handle.write(f'{server.server_port}\n')
+                handle.flush()
+                os.fsync(handle.fileno())
+        except OSError as exc:
+            print(f'failed to write port file: {exc}', file=sys.stderr, flush=True)
+            server.server_close()
+            sys.exit(1)
     print(f'zerobridge listening on 127.0.0.1:{server.server_port}', file=sys.stderr, flush=True)
     try:
         server.serve_forever()
