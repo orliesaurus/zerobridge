@@ -95,7 +95,7 @@ The three packed native converters total about 339 KiB. Python's standard librar
 
 You need an Apple Silicon Mac, the Codex CLI, the existing `deepseek` profile, and network access to an OpenAI-compatible Chat Completions endpoint (the default is spark1, or set an explicit upstream URL; see [Configuration](#configuration)).
 
-Add this alias to `~/.bashrc`, replacing `/path/to/zerobridge` with the directory containing the `zerobridge/` checkout and `codex-deepseek.sh`:
+Add this alias to `~/.bashrc`, replacing `/path/to/zerobridge` with the repository root:
 
 ```sh
 alias codex-deepseek='sh /path/to/zerobridge/codex-deepseek.sh'

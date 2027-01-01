@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from transport import BridgeServer
 
 HERE = Path(__file__).resolve().parent
-LAUNCHER = HERE.parent / "codex-deepseek.sh"
+LAUNCHER = HERE / "codex-deepseek.sh"
 TOKEN = "Bearer SECRET_CONFIG_TOKEN"
 DEFAULT_MODEL = "DeepSeek-V4.1-Flash-1214"
 

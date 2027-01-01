@@ -13,7 +13,7 @@ import time
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
-LAUNCHER = HERE.parent / "codex-deepseek.sh"
+LAUNCHER = HERE / "codex-deepseek.sh"
 REQUEST = {
     "model": "DeepSeek-V4.1-Flash-1214",
     "input": [{"type": "message", "role": "user",

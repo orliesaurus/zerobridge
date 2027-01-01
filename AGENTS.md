@@ -11,12 +11,12 @@ ZeroBridge is a local loopback bridge that lets Codex CLI talk to an OpenAI-comp
 - `build.sh` — verifies/packs the ZeroLang converters with `xplat-pack`.
 - `model-catalog.json` — Codex model metadata for the default DeepSeek model.
 - `test_*.py` — local, failure, streaming, launcher, config, and real-Codex tests.
-- Parent `../codex-deepseek.sh` — launcher script, intentionally outside this git repo. It binds a per-session port `0`, writes a readiness port file, copies the existing `deepseek` profile into an isolated temporary `CODEX_HOME`, disables `web_search`, runs Codex with the per-session provider URL, and cleans up its own bridge/converters/Codex child.
+- `codex-deepseek.sh` — launcher script in the repo root. It binds a per-session port `0`, writes a readiness port file, copies the existing `deepseek` profile into an isolated temporary `CODEX_HOME`, disables `web_search`, runs Codex with the per-session provider URL, and cleans up its own bridge/converters/Codex child.
 - `TODO.md` and `protocol.md` are intentionally untracked working docs.
 
 ## Quick start
 
-Run commands from the parent directory containing the `zerobridge/` checkout and launcher script, not inside `zerobridge/`:
+Run commands from the parent directory of this repository (so paths start with `zerobridge/`):
 
 ```sh
 ./zerobridge/build.sh
