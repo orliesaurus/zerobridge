@@ -6,7 +6,7 @@ ZeroBridge lets Codex use spark1's Chat Completions endpoint through its Respons
 2. A ZeroLang converter translates it to Chat Completions, and the bridge sends it to spark1.
 3. ZeroLang response converters translate streamed Chat Completions events (or a buffered JSON response) back into Responses SSE events, including text deltas, tool-call deltas, completed items, and usage. Tool results follow the same path back to spark1.
 
-The three packed native converters total about 339 KiB. Python's standard library handles HTTP connections and process lifecycle; LiteLLM and additional Python packages are not required.
+The three packed native converters total about 339 KiB. Python's standard library handles HTTP connections and process lifecycle; no additional Python packages are required.
 
 ## Use it
 
@@ -30,7 +30,7 @@ For a one-off prompt, pass Codex arguments through the alias:
 codex-deepseek exec --skip-git-repo-check "Summarize this directory"
 ```
 
-You can also run `sh /Users/orlie/Projects/origami/codex-deepseek.sh` directly without the alias. Each launcher invocation binds its own loopback-only bridge on an OS-assigned port, reports the bound port through a readiness file, passes that port to Codex's provider override, and stops its own bridge and converters when Codex exits. Multiple sessions can run at the same time without sharing ports or processes. The bearer token from the profile is forwarded. The launcher copies the existing `deepseek` profile (`$CODEX_HOME/deepseek.config.toml` or `~/.codex/deepseek.config.toml`) into an isolated temporary `CODEX_HOME` so global MCP/plugin tools and hooks do not leak into the bridge session, and disables Codex `web_search` because the bridge supports text and function tools only. Your global Codex configuration is not modified. The previous LiteLLM launcher is available as `codex-deepseek-litellm.sh` in the parent directory.
+You can also run `sh /Users/orlie/Projects/origami/codex-deepseek.sh` directly without the alias. Each launcher invocation binds its own loopback-only bridge on an OS-assigned port, reports the bound port through a readiness file, passes that port to Codex's provider override, and stops its own bridge and converters when Codex exits. Multiple sessions can run at the same time without sharing ports or processes. The bearer token from the profile is forwarded. The launcher copies the existing `deepseek` profile (`$CODEX_HOME/deepseek.config.toml` or `~/.codex/deepseek.config.toml`) into an isolated temporary `CODEX_HOME` so global MCP/plugin tools and hooks do not leak into the bridge session, and disables Codex `web_search` because the bridge supports text and function tools only. Your global Codex configuration is not modified.
 
 ### Upstream and model configuration
 
