@@ -17,6 +17,7 @@ import threading
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
+DEFAULT_UPSTREAM = 'http://spark1.tailda45c.ts.net:8888/v1'
 LIMIT = 16 * 1024 * 1024 - 1
 TIMEOUT = 180
 NAME_RE = re.compile(r'^[A-Za-z0-9_-]{1,64}$')
@@ -620,8 +621,7 @@ def main():
     parser.add_argument('--port-file', default=None,
                         help='write the bound port to this path after binding')
     parser.add_argument('--upstream',
-                        default=os.environ.get('ZEROBRIDGE_UPSTREAM',
-                                               'http://spark1.tailda45c.ts.net:8888/v1'))
+                        default=os.environ.get('ZEROBRIDGE_UPSTREAM', DEFAULT_UPSTREAM))
     args = parser.parse_args()
     url = urlsplit(args.upstream)
     if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password or url.query or url.fragment:

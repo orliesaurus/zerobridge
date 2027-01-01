@@ -136,13 +136,21 @@ def write_stub(directory):
     return path
 
 
+def make_source_home(tmp):
+    home = Path(tmp, "source-codex")
+    home.mkdir(exist_ok=True)
+    (home / "deepseek.config.toml").write_text("model = \"DeepSeek-V4.1-Flash-1214\"\n")
+
+
 def make_env(tmp, upstream, index):
+    make_source_home(tmp)
     env = os.environ.copy()
     env["PATH"] = f"{Path(tmp, 'bin')}:{env.get('PATH', '')}"
     env["ZEROBRIDGE_UPSTREAM"] = f"http://127.0.0.1:{upstream.server_port}/v1"
     env["STUB_CODEX_OUT"] = str(Path(tmp, f"codex-{index}.json"))
     env["STUB_CODEX_RELEASE"] = str(Path(tmp, f"release-{index}"))
     env["TMPDIR"] = str(Path(tmp, "tmp"))
+    env["CODEX_HOME"] = str(Path(tmp, "source-codex"))
     return env
 
 

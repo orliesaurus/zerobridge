@@ -30,11 +30,27 @@ For a one-off prompt, pass Codex arguments through the alias:
 codex-deepseek exec --skip-git-repo-check "Summarize this directory"
 ```
 
-You can also run `sh /Users/orlie/Projects/origami/codex-deepseek.sh` directly without the alias. Each launcher invocation binds its own loopback-only bridge on an OS-assigned port, reports the bound port through a readiness file, passes that port to Codex's provider override, and stops its own bridge and converters when Codex exits. Multiple sessions can run at the same time without sharing ports or processes. The default model endpoint is `http://spark1.tailda45c.ts.net:8888/v1`; set `ZEROBRIDGE_UPSTREAM` to override it (CLI `--upstream` takes precedence when running `transport.py` directly). The bearer token from the profile is forwarded. The previous LiteLLM launcher is available as `codex-deepseek-litellm.sh` in the parent directory.
+You can also run `sh /Users/orlie/Projects/origami/codex-deepseek.sh` directly without the alias. Each launcher invocation binds its own loopback-only bridge on an OS-assigned port, reports the bound port through a readiness file, passes that port to Codex's provider override, and stops its own bridge and converters when Codex exits. Multiple sessions can run at the same time without sharing ports or processes. The bearer token from the profile is forwarded. The launcher copies the existing `deepseek` profile (`$CODEX_HOME/deepseek.config.toml` or `~/.codex/deepseek.config.toml`) into an isolated temporary `CODEX_HOME` so global MCP/plugin tools and hooks do not leak into the bridge session, and disables Codex `web_search` because the bridge supports text and function tools only. Your global Codex configuration is not modified. The previous LiteLLM launcher is available as `codex-deepseek-litellm.sh` in the parent directory.
+
+### Upstream and model configuration
+
+Upstream URL precedence is:
+
+1. `--upstream` when running `zerobridge/transport.py` directly
+2. `ZEROBRIDGE_UPSTREAM` in the environment (inherited by `codex-deepseek.sh`)
+3. the default `http://spark1.tailda45c.ts.net:8888/v1`
+
+Invalid upstream URLs (wrong scheme, credentials, query, or fragment) are rejected before Codex starts. The bridge forwards the `model` value from each Responses request to Chat Completions, so the profile's default DeepSeek model is preserved while an explicit Codex model override (for example `codex-deepseek -m my-model`) reaches the upstream. Credentials are forwarded to the upstream and are never logged.
+
+The default `model-catalog.json` contains metadata only for the DeepSeek model slug, so it does not claim DeepSeek metadata for a different model. If you override the model, Codex may warn that metadata is missing and use fallback metadata. To supply appropriate metadata without changing global Codex configuration, create a catalog JSON with an entry for your model slug and point the launcher at it:
+
+```sh
+ZEROBRIDGE_MODEL_CATALOG=/path/to/custom-catalog.json codex-deepseek -m my-model
+```
 
 Request and response conversion runs in verified, packed ZeroLang AArch64 programs. To rebuild them on Apple Silicon, run `./zerobridge/build.sh` from the parent directory. It uses Node and the ZeroLang checkout at `$HOME/p/zerolang` (override with `ZERO_SOURCE`).
 
-The bridge supports text conversations, flat and namespaced function tools, multiple parallel tool calls, and streamed text/tool-argument output. Non-streaming Responses requests and non-text content (images/audio) are rejected explicitly. Responses are streamed when the upstream returns SSE; a buffered path remains for non-SSE upstream JSON responses. Request and response bodies are limited to just under 16 MiB. The default model ID is specific to the `deepseek` profile.
+The bridge supports text conversations, flat and namespaced function tools, multiple parallel tool calls, and streamed text/tool-argument output. Non-streaming Responses requests and non-text content (images/audio) are rejected explicitly. Responses are streamed when the upstream returns SSE; a buffered path remains for non-SSE upstream JSON responses. Request and response bodies are limited to just under 16 MiB.
 
 ### Session cleanup
 
@@ -49,6 +65,15 @@ Then stop that session's process group (the negative PGID shown by `ps`):
 ```sh
 kill -TERM -<pgid>
 ```
+
+### Troubleshooting and limits
+
+- `400` responses indicate an unsupported or malformed Responses request: only streaming requests with text content and function/namespace tools are supported. Non-text content, non-streaming requests, malformed JSON, and unsupported tool definitions fail before reaching the upstream.
+- Upstream `401`/`403`, `429`, and `5xx` failures are returned with the upstream HTTP status and a concise category. `502` indicates an upstream connection/protocol problem, malformed or truncated response, or converter failure; `504` indicates a timeout.
+- The bridge logs the failing stage to stderr without tokens, prompts, tool arguments, or response bodies. If converters are missing, run `./zerobridge/build.sh`.
+- The launcher requires the existing profile file at `$CODEX_HOME/deepseek.config.toml` (default `~/.codex/deepseek.config.toml`) and copies it into an isolated temporary `CODEX_HOME`; global Codex plugins, MCP servers, and hooks are not loaded into the bridge session.
+- Responses are streamed for SSE upstreams; non-SSE upstream JSON responses use the buffered converter path. Request and response bodies are limited to just under 16 MiB.
+- A force-killed launcher may leave its bridge process, temporary `CODEX_HOME` directory, and readiness/log files in `TMPDIR`; stop the bridge process group as shown above and remove the matching `codex-deepseek*` temporary files/directories.
 
 ### Tests
 
@@ -66,8 +91,9 @@ python3 zerobridge/test_streaming.py
 python3 zerobridge/test_codex_streaming.py
 python3 zerobridge/test_failures.py
 python3 zerobridge/test_launcher.py
+python3 zerobridge/test_config.py
 ```
 
 `python3 zerobridge/test_codex_live.py` additionally runs a harmless shell tool call against spark1.
 
-`model-catalog.json` uses the default prompt from [Codex 0.180.0](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/models-manager/prompt.md), with metadata tailored to this model and the bridge's supported inputs. It applies only to this launcher.
+`model-catalog.json` uses the default prompt from [Codex 0.180.0](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/models-manager/prompt.md), with metadata tailored to the DeepSeek model and the bridge's supported inputs. It applies only to this launcher; override it with `ZEROBRIDGE_MODEL_CATALOG` for other models.

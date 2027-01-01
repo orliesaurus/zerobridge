@@ -12,7 +12,8 @@ messages = [
     {"type": "message", "role": "developer", "content": [{"type": "input_text", "text": "a" * 44000}]},
     {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Hello"}]},
 ]
-request = json.dumps({"input": messages}, separators=(",", ":"))
+request = json.dumps({"model": "DeepSeek-V4.1-Flash-1214", "input": messages},
+                     separators=(",", ":"))
 
 with tempfile.TemporaryDirectory(prefix="zerobridge-convert-") as tmp:
     helper = Path(tmp) / "guest-exec-macos"
@@ -41,6 +42,7 @@ while True:
     assert data[size:size + 2] == b"\r\n"
     data = data[size + 2:]
 translated = json.loads(output)
+assert translated["model"] == "DeepSeek-V4.1-Flash-1214", translated
 assert translated["messages"][0]["content"][0]["text"] == "a" * 44000
 assert translated["messages"][1]["content"][0]["text"] == "Hello"
 print("Native message conversion: 44 KB request passed")

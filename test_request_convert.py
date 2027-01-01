@@ -22,7 +22,9 @@ def decode_chunks(data):
         data = data[size + 2:]
 
 
-def convert(request):
+def convert(request, add_model=True):
+    if add_model and "model" not in request:
+        request = {**request, "model": "test-model"}
     cmd = ["node", str(ZERO / "src/cli.ts"), "xplat-run", "--mode", "emu", "--target", "darwin-aarch64",
            "--file", str(HERE / "request_convert_fixture.arm64.hex"), "--rodata", str(HERE / "request_convert.rodata"),
            "--slots", "host_exit,host_read,host_write,host_mem_alloc", "--stdin", json.dumps(request, ensure_ascii=False), "--compact"]
@@ -50,9 +52,15 @@ for messages in cases:
     translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
     expected = [{"role": msg["role"], "content": [{"type": "text", "text": p["text"]}
                                                   for p in msg["content"]]} for msg in messages]
-    assert translated["model"] == "DeepSeek-V4.1-Flash-1214"
+    assert translated["model"] == "ignored"
     assert translated["parallel_tool_calls"] is True
     assert translated["messages"] == expected, (translated, expected)
+
+for model in ["DeepSeek-V4.1-Flash-1214", "my-model", 'model "quoted" \\ slash 😀']:
+    result = convert({"model": model, "input": [message("user", "Hello")]})
+    assert result["exit"] == 0, result
+    translated = json.loads(decode_chunks(bytes.fromhex(result["stdout_hex"])))
+    assert translated["model"] == model, (model, translated)
 
 tools = [
     {"type": "function", "name": "exec_command", "description": "Run a command",
@@ -200,5 +208,11 @@ for request in [{"not_input": []}, {"input": [{"type": "function_call", "name": 
                 {"input": [{"type": "function_call", "call_id": "c1", "arguments": "{}"}]},
                 {"input": [{"type": "function_call", "call_id": "c1", "name": "ping"}]}]:
     result = convert(request)
+    assert result["exit"] == 99, result
+for model in [None, "", 7, [], {}]:
+    request = {"input": [message("user", "ok")]}
+    if model is not None:
+        request["model"] = model
+    result = convert(request, add_model=False)
     assert result["exit"] == 99, result
 print("Message, tool definition, namespace mapping, and tool-history conversion passed")
