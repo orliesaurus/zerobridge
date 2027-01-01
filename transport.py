@@ -141,7 +141,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
         finally:
             conn.close()
 
-    def proxy_stream(self, upstream):
+    def proxy_stream(self, upstream, conn):
         converter = HERE / 'response-stream-convert'
         if not converter.is_file():
             self.fail(502, 'Streaming converter is missing')
@@ -169,6 +169,10 @@ class BridgeHandler(BaseHTTPRequestHandler):
                     self.wfile.flush()
             except (OSError, ValueError):
                 state['client_error'] = True
+                try:
+                    conn.close()
+                except OSError:
+                    pass
 
         thread = threading.Thread(target=reader, daemon=True)
         thread.start()
@@ -184,6 +188,8 @@ class BridgeHandler(BaseHTTPRequestHandler):
                 failed = True
                 break
             if not chunk:
+                if pending.strip() in (b'data: [DONE]', b'data:[DONE]'):
+                    done = True
                 break
             pending.extend(chunk)
             while b'\n' in pending:
@@ -221,11 +227,15 @@ class BridgeHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, OSError):
             pass
         try:
-            proc.wait(timeout=TIMEOUT)
+            proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
             failed = True
+        try:
+            proc.stdout.close()
+        except OSError:
+            pass
         thread.join(timeout=5)
         if proc.returncode == 0 and not failed and not state['client_error']:
             try:
@@ -257,6 +267,14 @@ class BridgeHandler(BaseHTTPRequestHandler):
             if len(incoming) != length:
                 self.fail(400, 'Incomplete request')
                 return
+            try:
+                request_json = json.loads(incoming)
+            except (ValueError, UnicodeDecodeError):
+                self.fail(400, 'Invalid JSON request')
+                return
+            if not isinstance(request_json, dict) or request_json.get('stream') is not True:
+                self.fail(400, 'Only streaming Responses requests are supported')
+                return
             request = subprocess.run([str(HERE / 'request-convert')], input=incoming,
                                      capture_output=True, timeout=TIMEOUT)
             if request.returncode != 0:
@@ -285,7 +303,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
                     return
                 content_type = (upstream.getheader('Content-Type') or '').lower()
                 if content_type.startswith('text/event-stream'):
-                    self.proxy_stream(upstream)
+                    self.proxy_stream(upstream, conn)
                     return
                 body = upstream.read(LIMIT + 1)
                 if len(body) > LIMIT:
