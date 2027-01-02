@@ -117,7 +117,7 @@ def start_transport(tmp, env_extra=None, args_extra=None):
     env.pop("ZEROBRIDGE_UPSTREAM", None)
     if env_extra:
         env.update(env_extra)
-    args = ["/usr/bin/python3", str(HERE / "transport.py"), "--port", "0",
+    args = [str(HERE / "zerobridge"), "--port", "0",
             "--port-file", str(port_file)]
     if args_extra:
         args.extend(args_extra)
@@ -201,7 +201,7 @@ def test_upstream_precedence_and_validation():
                 env = os.environ.copy()
                 env["ZEROBRIDGE_UPSTREAM"] = bad
                 run = subprocess.run(
-                    ["/usr/bin/python3", str(HERE / "transport.py"), "--port", "0",
+                    [str(HERE / "zerobridge"), "--port", "0",
                      "--port-file", str(port_file)],
                     env=env, capture_output=True, text=True, timeout=10)
                 assert run.returncode != 0, (bad, run.returncode)
@@ -212,7 +212,7 @@ def test_upstream_precedence_and_validation():
             env = os.environ.copy()
             env["ZEROBRIDGE_UPSTREAM"] = url_a
             run = subprocess.run(
-                ["/usr/bin/python3", str(HERE / "transport.py"), "--port", "0",
+                [str(HERE / "zerobridge"), "--port", "0",
                  "--port-file", str(port_file), "--upstream", "ftp://invalid.example/v1"],
                 env=env, capture_output=True, text=True, timeout=10)
             assert run.returncode != 0 and "upstream must be" in run.stderr, run.stderr

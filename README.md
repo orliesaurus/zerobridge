@@ -4,7 +4,7 @@
     <p align="center">
         <p align="center">Codex Responses API bridge for OpenAI-compatible Chat Completions endpoints
         </p>
-        <p align="center">Small, self-hosted, verified ZeroLang protocol converters with a Python standard-library transport.</p>
+        <p align="center">Small, self-hosted, verified ZeroLang protocol converters with a Rust transport.</p>
         <p align="center">
         <a href="#what-is-zerobridge">Overview</a> |
         <a href="#use-it">Use it</a> |
@@ -16,7 +16,7 @@
 <h4 align="center">
     <img src="https://img.shields.io/badge/platform-Apple%20Silicon-lightgrey" alt="Apple Silicon">
     <img src="https://img.shields.io/badge/converters-ZeroLang-blue" alt="ZeroLang">
-    <img src="https://img.shields.io/badge/Python-standard%20library-green" alt="Python standard library">
+    <img src="https://img.shields.io/badge/transport-Rust-orange" alt="Rust transport">
     <img src="https://img.shields.io/badge/API-Responses%20SSE-orange" alt="Responses SSE">
 </h4>
 
@@ -27,16 +27,19 @@
 ZeroBridge lets Codex use an OpenAI-compatible Chat Completions endpoint through its Responses API:
 
 1. Codex sends a streaming Responses request to a per-session loopback bridge.
-2. A ZeroLang converter translates it to Chat Completions, and the bridge sends it to the configured upstream endpoint.
+2. The Rust `zerobridge` transport validates the request, runs the ZeroLang `request-convert` binary, and forwards the converted Chat Completions request to the configured upstream endpoint.
 3. ZeroLang response converters translate streamed Chat Completions events (or a buffered JSON response) back into Responses SSE events, including text deltas, tool-call deltas, completed items, and usage. Tool results follow the same path back to the endpoint.
 
-The three packed native converters total about 339 KiB. Python's standard library handles HTTP connections and process lifecycle; no additional Python packages are required.
+The three packed native converters total about 339 KiB; the checked-in Rust
+transport binary is about 4 MiB. No Python runtime is needed to run the bridge
+or launcher.
 
 ---
 
 ## Why ZeroBridge
 
 - **Verified protocol conversion** — request, buffered response, and streaming response conversion run in packed ZeroLang AArch64 programs.
+- **Fast startup** — the Rust transport starts in single-digit milliseconds and keeps the bridge self-contained as a native executable.
 - **Streaming-first** — Codex sees text and tool-argument deltas while the model is still generating.
 - **Full tool round trips** — flat tools, namespaced tools, parallel tool calls, and replayed tool results are translated without losing IDs or arguments.
 - **Independent sessions** — each launcher gets its own loopback bridge on an OS-assigned port.
@@ -75,6 +78,7 @@ The three packed native converters total about 339 KiB. Python's standard librar
 - Multiple sessions can run concurrently without sharing ports or processes.
 - Normal exit, startup failure, Ctrl-C, and SIGTERM stop only that launcher's bridge, converters, and Codex child.
 - The launcher copies the existing `deepseek` profile into an isolated temporary `CODEX_HOME`, avoiding unrelated global MCP/plugin tools and hooks.
+- The launcher itself has no Python dependency; the Rust binary emits the catalog path and the shell handles process cleanup.
 
 </details>
 
@@ -98,18 +102,20 @@ The three packed native converters total about 339 KiB. Python's standard librar
 **To run the bridge and launcher:**
 
 - Apple Silicon Mac (the checked-in converters are packed for `darwin-aarch64`)
-- Python 3 standard library
 - Codex CLI
 - The existing `deepseek` profile at `$CODEX_HOME/deepseek.config.toml` (default `~/.codex/deepseek.config.toml`)
 - Network access to an OpenAI-compatible Chat Completions endpoint (default spark1, or an explicit upstream URL; see [Configuration](#configuration))
 
-**To rebuild converters or run the converter-level tests:**
+No Python runtime is required to run the bridge or launcher.
 
-- Node.js
-- A ZeroLang checkout at `$HOME/p/zerolang` (override with `ZERO_SOURCE`)
+**To rebuild the transport or run the tests:**
+
+- Rust toolchain (`cargo`)
+- Python 3 standard library for the test suite and benchmark script
+- Node.js and a ZeroLang checkout at `$HOME/p/zerolang` (override with `ZERO_SOURCE`) for rebuilding converters and running converter-level tests
 - The ZeroLang CLI sources used by `build.sh` and tests (`src/cli.ts`); a standalone `zero` binary on `PATH` is not required
 
-Prebuilt converter binaries are committed, so end users do not need Node.js or ZeroLang unless they are rebuilding the converters or running the converter tests.
+Prebuilt converter binaries and the Rust transport binary are committed, so end users do not need Rust, Node.js, or ZeroLang unless they are rebuilding.
 
 Add this alias to `~/.bashrc`, replacing `/path/to/zerobridge` with the repository root:
 
@@ -140,7 +146,7 @@ Reload your shell configuration with `source ~/.bashrc`.
 </tr>
 <tr>
 <td><strong>Direct bridge</strong></td>
-<td><code>python3 zerobridge/transport.py --port 0 --port-file /tmp/zb-port</code></td>
+<td><code>zerobridge/zerobridge --port 0 --port-file /tmp/zb-port</code></td>
 <td>Run the loopback bridge directly for development or testing.</td>
 </tr>
 </tbody>
@@ -150,11 +156,41 @@ You can also run `sh /path/to/zerobridge/codex-deepseek.sh` directly without the
 
 ---
 
+## Architecture
+
+- **Transport:** `zerobridge` (Rust) owns the loopback HTTP server, request validation, upstream HTTP client, SSE framing, error classification, and converter lifecycle cleanup.
+- **Protocol conversion:** the three packed ZeroLang AArch64 binaries (`request-convert`, `response-convert`, `response-stream-convert`) translate Responses ↔ Chat Completions.
+- **Launcher:** `codex-deepseek.sh` creates an isolated `CODEX_HOME`, starts one per-session bridge on port `0`, passes the provider URL and catalog path to Codex, and cleans up on exit.
+- **Tests:** Python standard-library tests drive the Rust binary through `transport.py`, a small compatibility shim that exposes the historical `BridgeServer` fixture API.
+
+---
+
+## Build
+
+From the parent directory of this repository:
+
+```sh
+./zerobridge/build.sh
+```
+
+`build.sh` verifies and packs the three ZeroLang converters, then builds the
+release Rust transport and copies it to `zerobridge/zerobridge`. Cargo builds
+offline by default so the checked-in lockfile and local crate cache are used.
+To rebuild only the transport:
+
+```sh
+cd zerobridge
+cargo build --release --offline
+cp target/release/zerobridge ./zerobridge
+```
+
+---
+
 ## Configuration
 
 ### Upstream URL precedence
 
-1. `--upstream` when running `zerobridge/transport.py` directly
+1. `--upstream` when running `zerobridge/zerobridge` directly
 2. `ZEROBRIDGE_UPSTREAM` in the environment (inherited by `codex-deepseek.sh`)
 3. the default endpoint `http://spark1.tailda45c.ts.net:8888/v1`
 
@@ -178,10 +214,10 @@ ZEROBRIDGE_MODEL_CATALOG=/path/to/custom-catalog.json codex-deepseek -m my-model
 
 ## Session cleanup
 
-Normal exit, startup failure, Ctrl-C, and SIGTERM stop only that launcher's bridge and converters. If the launcher itself is force-killed (for example with `kill -9`), its bridge process may remain. Identify it with:
+Normal exit, startup failure, Ctrl-C, and SIGTERM stop only that launcher's bridge and its converter child processes. If the launcher itself is force-killed (for example with `kill -9`), its bridge process may remain. Identify it with:
 
 ```sh
-ps -axo pid=,pgid=,command= | grep '[z]erobridge/transport.py'
+ps -axo pid=,pgid=,command= | grep '[z]erobridge/zerobridge'
 ```
 
 Then stop that session's process group (the negative PGID shown by `ps`):
@@ -197,9 +233,11 @@ A force-killed launcher may also leave temporary `codex-deepseek*` files/directo
 ## Troubleshooting and limits
 
 - `400` responses indicate an unsupported or malformed Responses request: only streaming requests with text content and function/namespace tools are supported. Non-text content, non-streaming requests, malformed JSON, and unsupported tool definitions fail before reaching the upstream.
+- `408` indicates the client request body timed out; `413` indicates the request body exceeded the configured limit.
+- Direct transport flags include `--port`, `--port-file`, `--upstream`, and test-only `--timeout` / `--limit`; `--print-json` is used internally by the launcher to quote the catalog path.
 - Upstream `401`/`403`, `429`, and `5xx` failures are returned with the upstream HTTP status and a concise category. `502` indicates an upstream connection/protocol problem, malformed or truncated response, or converter failure; `504` indicates a timeout.
 - The bridge logs the failing stage to stderr without tokens, prompts, tool arguments, or response bodies.
-- If converters are missing, run `./zerobridge/build.sh` from the parent directory.
+- If the transport or converters are missing, run `./zerobridge/build.sh` from the parent directory.
 - The launcher requires the existing profile file at `$CODEX_HOME/deepseek.config.toml` (default `~/.codex/deepseek.config.toml`) and copies it into an isolated temporary `CODEX_HOME`; global Codex plugins, MCP servers, and hooks are not loaded into the bridge session.
 - Responses are streamed for SSE upstreams; non-SSE upstream JSON responses use the buffered converter path. Request and response bodies are limited to just under 16 MiB.
 
@@ -207,13 +245,15 @@ A force-killed launcher may also leave temporary `codex-deepseek*` files/directo
 
 ## Tests
 
-Run local checks from the parent directory:
+The tests require Python 3 and Node.js/ZeroLang for the converter fixtures. Run them from the parent directory:
 
 ```sh
 ./zerobridge/build.sh
+cargo fmt --manifest-path zerobridge/Cargo.toml -- --check
+cargo clippy --release --offline --manifest-path zerobridge/Cargo.toml -- -D warnings
 python3 zerobridge/test_request_convert.py
 python3 zerobridge/test_response_convert.py
-python3 zerobridge/test_request_convert_native.py
+python3 zerobridge/test_parsers.py
 python3 zerobridge/test_codex_proxy.py
 python3 zerobridge/test_codex_namespace.py
 python3 zerobridge/test_codex_parallel.py
@@ -222,9 +262,15 @@ python3 zerobridge/test_codex_streaming.py
 python3 zerobridge/test_failures.py
 python3 zerobridge/test_launcher.py
 python3 zerobridge/test_config.py
+python3 zerobridge/test_codex_protocol.py
+python3 zerobridge/test_codex_native_fixture.py
 ```
 
-`python3 zerobridge/test_codex_live.py` additionally runs a harmless shell tool call against the default spark1 endpoint.
+`python3 zerobridge/test_codex_live.py` additionally runs a harmless shell tool call against the default spark1 endpoint and requires network/Tailscale access.
+
+`test_request_convert_native.py`, `test_upstream_chunk.py`, and `test_upstream_tool.py` exercise the ZeroLang guest helper and may fail before reaching the Rust transport when the guest-exec helper cannot run in the current environment.
+
+Benchmarks live in `benchmarks/`; `python3 zerobridge/benchmarks/bench.py --kind rust` measures startup and local request latency. Baseline and post-port results are recorded in `benchmarks/baseline-python.json` and `benchmarks/after-rust.json`.
 
 ### ZeroLang converters
 

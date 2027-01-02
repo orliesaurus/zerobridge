@@ -20,11 +20,7 @@ cleanup() {
     codex_pid=
   fi
   if [ -n "$proxy_pid" ]; then
-    /usr/bin/python3 -c 'import os, signal, sys
-try:
-    os.killpg(int(sys.argv[1]), signal.SIGTERM)
-except (ProcessLookupError, PermissionError):
-    pass' "$proxy_pid" 2>/dev/null || true
+    kill -TERM -"$proxy_pid" 2>/dev/null || true
     kill "$proxy_pid" 2>/dev/null || true
     wait "$proxy_pid" 2>/dev/null || true
     proxy_pid=
@@ -39,15 +35,15 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if [ ! -x "$script_dir/request-convert" ] \
+if [ ! -x "$script_dir/zerobridge" ] \
+  || [ ! -x "$script_dir/request-convert" ] \
   || [ ! -x "$script_dir/response-convert" ] \
   || [ ! -x "$script_dir/response-stream-convert" ]; then
   "$script_dir/build.sh"
 fi
 
 printf '%s\n' 'Starting ZeroLang DeepSeek proxy...'
-/usr/bin/python3 -c 'import os, sys; os.setsid(); os.execv(sys.executable, [sys.executable, sys.argv[1], "--port", "0", "--port-file", sys.argv[2]])' \
-  "$script_dir/transport.py" "$port_file" >"$log_file" 2>&1 &
+"$script_dir/zerobridge" --port 0 --port-file "$port_file" >"$log_file" 2>&1 &
 proxy_pid=$!
 
 attempt=0
@@ -91,7 +87,7 @@ if [ ! -f "$catalog_file" ]; then
   printf '%s\n' "Model catalog not found: $catalog_file" >&2
   exit 1
 fi
-catalog_path=$(/usr/bin/python3 -c 'import json, sys; print(json.dumps(sys.argv[1]))' "$catalog_file")
+catalog_path=$("$script_dir/zerobridge" --print-json "$catalog_file")
 CODEX_HOME="$codex_home" codex --profile deepseek \
   -c "model_catalog_json=$catalog_path" \
   -c "model_providers.spark1.base_url=\"http://127.0.0.1:$port/v1\"" \

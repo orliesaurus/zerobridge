@@ -126,7 +126,7 @@ def wait_port_closed(port, timeout=5):
 def transport_processes(marker):
     out = subprocess.check_output(["ps", "-axo", "pid=,command="], text=True)
     return [line for line in out.splitlines()
-            if marker in line and "zerobridge/transport.py" in line]
+            if marker in line and "zerobridge/zerobridge" in line]
 
 
 def write_stub(directory):

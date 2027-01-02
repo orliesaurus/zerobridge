@@ -43,9 +43,9 @@ def make_upstream(script):
     return ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
 
 
-def start_bridge(upstream):
+def start_bridge(upstream, timeout=None):
     bridge = BridgeServer(("127.0.0.1", 0), urlsplit(
-        f"http://127.0.0.1:{upstream.server_port}/v1"))
+        f"http://127.0.0.1:{upstream.server_port}/v1"), timeout=timeout)
     threading.Thread(target=bridge.serve_forever, daemon=True).start()
     return bridge
 
@@ -325,9 +325,6 @@ def test_network_boundaries_utf8_and_empty_events():
 
 
 def test_upstream_timeout_does_not_complete():
-    import transport
-    old_timeout = transport.TIMEOUT
-
     def script(handler, _body):
         handler.send_response(200)
         handler.send_header("Content-Type", "text/event-stream")
@@ -341,10 +338,9 @@ def test_upstream_timeout_does_not_complete():
         except OSError:
             pass
 
-    transport.TIMEOUT = 0.3
     upstream = make_upstream(script)
     threading.Thread(target=upstream.serve_forever, daemon=True).start()
-    bridge = start_bridge(upstream)
+    bridge = start_bridge(upstream, timeout=0.3)
     try:
         conn, response = open_stream(bridge)
         events = []
@@ -355,7 +351,6 @@ def test_upstream_timeout_does_not_complete():
         assert not any(e["type"] == "response.completed" for e in events), events
         conn.close()
     finally:
-        transport.TIMEOUT = old_timeout
         bridge.shutdown()
         bridge.server_close()
         upstream.shutdown()

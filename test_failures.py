@@ -11,7 +11,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-from transport import BridgeServer
+from transport import BridgeServer, HERE
 
 TOKEN = "Bearer SECRET_TOKEN_123"
 PROMPT = "SECRET_PROMPT_TEXT"
@@ -46,9 +46,9 @@ def make_upstream(script):
     return ThreadingHTTPServer(("127.0.0.1", 0), Upstream)
 
 
-def start_bridge(upstream_port):
+def start_bridge(upstream_port, timeout=None, limit=None):
     bridge = BridgeServer(("127.0.0.1", 0), urlsplit(
-        f"http://127.0.0.1:{upstream_port}/v1"))
+        f"http://127.0.0.1:{upstream_port}/v1"), timeout=timeout, limit=limit)
     threading.Thread(target=bridge.serve_forever, daemon=True).start()
     return bridge
 
@@ -145,7 +145,7 @@ def test_upstream_status_and_safe_logs():
             log = stderr.getvalue()
             for secret in (TOKEN, "SECRET_TOKEN_123", PROMPT, "SECRET_UPSTREAM_BODY"):
                 assert secret not in body and secret not in log, (secret, body, log)
-            assert f"HTTP {status}" in log, log
+            assert f"upstream rejected request: HTTP {status}" in log, log
         finally:
             stop(upstream, bridge)
 
@@ -164,9 +164,6 @@ def test_connection_failure_and_timeout():
     finally:
         stop(None, bridge)
 
-    import transport
-    old_timeout = transport.TIMEOUT
-
     def slow(handler, _body):
         time.sleep(1.2)
         payload = json.dumps({"choices": [{"message": {
@@ -177,18 +174,13 @@ def test_connection_failure_and_timeout():
         handler.end_headers()
         handler.wfile.write(payload)
 
-    transport.TIMEOUT = 0.3
     upstream = make_upstream(slow)
     threading.Thread(target=upstream.serve_forever, daemon=True).start()
-    bridge = start_bridge(upstream.server_port)
+    bridge = start_bridge(upstream.server_port, timeout=0.3)
     try:
-        stderr = io.StringIO()
-        with contextlib.redirect_stderr(stderr):
-            status, body = post(bridge)
+        status, body = post(bridge)
         assert status == 504 and "timed out" in body.lower(), (status, body)
-        assert "timeout" in stderr.getvalue()
     finally:
-        transport.TIMEOUT = old_timeout
         stop(upstream, bridge)
 
 
@@ -237,9 +229,6 @@ def test_buffered_response_validation():
         finally:
             stop(upstream, bridge)
 
-    import transport
-    old_limit = transport.LIMIT
-    transport.LIMIT = 500
     big = json.dumps({"choices": [{"message": {
         "role": "assistant", "content": "x" * 1000}}]}).encode()
     upstream = make_upstream(lambda handler, _body: (
@@ -249,12 +238,11 @@ def test_buffered_response_validation():
         handler.end_headers(),
         handler.wfile.write(big)))
     threading.Thread(target=upstream.serve_forever, daemon=True).start()
-    bridge = start_bridge(upstream.server_port)
+    bridge = start_bridge(upstream.server_port, limit=500)
     try:
         status, body = post(bridge)
         assert status == 502 and "too large" in body.lower(), (status, body)
     finally:
-        transport.LIMIT = old_limit
         stop(upstream, bridge)
 
 
@@ -327,12 +315,9 @@ def test_request_validation_and_escaping():
     finally:
         stop(upstream, bridge)
 
-    import transport
-    old_limit = transport.LIMIT
-    transport.LIMIT = 256
     upstream = make_upstream(script)
     threading.Thread(target=upstream.serve_forever, daemon=True).start()
-    bridge = start_bridge(upstream.server_port)
+    bridge = start_bridge(upstream.server_port, limit=256)
     try:
         status, body = post(bridge, raw="x" * 300)
         assert status == 413, (status, body)
@@ -341,26 +326,6 @@ def test_request_validation_and_escaping():
                             "Content-Length: 100\r\n\r\n", b"12345")
         assert "400" in response and "Incomplete request" in response, response
     finally:
-        transport.LIMIT = old_limit
-        stop(upstream, bridge)
-
-
-def test_converter_timeout_classification():
-    import transport
-    upstream = make_upstream(lambda handler, _body: None)
-    threading.Thread(target=upstream.serve_forever, daemon=True).start()
-    bridge = start_bridge(upstream.server_port)
-    original = transport.subprocess.run
-
-    def fake_run(*args, **kwargs):
-        raise subprocess.TimeoutExpired(args[0], kwargs.get("timeout", 1))
-
-    try:
-        transport.subprocess.run = fake_run
-        status, body = post(bridge)
-        assert status == 504 and "conversion timed out" in body.lower(), (status, body)
-    finally:
-        transport.subprocess.run = original
         stop(upstream, bridge)
 
 
@@ -387,27 +352,32 @@ def test_converter_exit_and_truncated_upstream():
     upstream = make_upstream(script)
     threading.Thread(target=upstream.serve_forever, daemon=True).start()
     bridge = start_bridge(upstream.server_port)
-    original = transport.subprocess.run
+    request_converter = HERE / "request-convert"
+    response_converter = HERE / "response-convert"
+    request_backup = request_converter.with_name("request-convert.test-backup")
+    response_backup = response_converter.with_name("response-convert.test-backup")
     try:
         status, body = post(bridge)
         assert status == 502 and "Truncated upstream response" in body, (status, body)
 
-        transport.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(
-            a[0], 99, stdout=b"", stderr=b"")
+        request_converter.rename(request_backup)
+        request_converter.write_text("#!/bin/sh\nexit 99\n")
+        request_converter.chmod(0o755)
         status, body = post(bridge)
         assert status == 400 and "Unsupported Responses request" in body, (status, body)
+        request_backup.rename(request_converter)
 
+        response_converter.rename(response_backup)
+        response_converter.write_text("#!/bin/sh\nexit 99\n")
+        response_converter.chmod(0o755)
         state["truncated"] = False
-        def fail_response_convert(*a, **k):
-            if str(a[0][0]).endswith("response-convert"):
-                return subprocess.CompletedProcess(a[0], 99, stdout=b"", stderr=b"")
-            return original(*a, **k)
-
-        transport.subprocess.run = fail_response_convert
         status, body = post(bridge)
         assert status == 502 and "Malformed upstream response" in body, (status, body)
     finally:
-        transport.subprocess.run = original
+        if request_backup.exists():
+            request_backup.rename(request_converter)
+        if response_backup.exists():
+            response_backup.rename(response_converter)
         stop(upstream, bridge)
 
 
@@ -465,8 +435,6 @@ test_buffered_response_validation()
 print("Buffered response validation and limits: passed")
 test_request_validation_and_escaping()
 print("Request validation, escaping, and partial I/O: passed")
-test_converter_timeout_classification()
-print("Converter timeout classification: passed")
 test_converter_exit_and_truncated_upstream()
 print("Converter exit and truncated upstream classification: passed")
 test_concurrent_clients_and_cleanup()

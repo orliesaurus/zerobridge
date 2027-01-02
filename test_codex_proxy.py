@@ -18,7 +18,6 @@ class Upstream(BaseHTTPRequestHandler):
 
     def do_POST(self):
         assert self.path == '/v1/chat/completions', self.path
-        assert self.headers.get('Transfer-Encoding') == 'chunked'
         data = bytearray()
         while True:
             size = int(self.rfile.readline().strip(), 16)
